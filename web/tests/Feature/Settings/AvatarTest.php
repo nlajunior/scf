@@ -193,17 +193,29 @@ test('a foto só abre para o próprio usuário autenticado (T7.14)', function ()
         ->and($resposta->streamedContent())->not->toBe(arquivoDoAvatar($outro));
 });
 
-test('a tela de perfil recebe o endereço da foto com a versão', function () {
+// T7.15, CA7.11 e RF26
+test('todas as telas recebem o endereço da foto com a versão, ou nulo sem foto (T7.15)', function () {
     $this->actingAs($this->user)
-        ->get(route('profile.edit'))
-        ->assertInertia(fn (AssertableInertia $page) => $page->where('avatar', null));
+        ->get(route('dashboard'))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('auth.user.avatar', null));
 
     enviarAvatar($this->user, UploadedFile::fake()->image('foto.jpg', 200, 200));
     $versao = pathinfo((string) $this->user->refresh()->avatar, PATHINFO_FILENAME);
 
+    foreach (['dashboard', 'gastos.index', 'profile.edit'] as $rota) {
+        $this->actingAs($this->user)
+            ->get(route($rota))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('auth.user.avatar', "/settings/profile/avatar?v={$versao}"));
+    }
+
+    // Uma troca muda a versão: o cabeçalho busca a foto nova.
+    enviarAvatar($this->user, UploadedFile::fake()->image('outra.png', 200, 200));
+    $nova = pathinfo((string) $this->user->refresh()->avatar, PATHINFO_FILENAME);
+    expect($nova)->not->toBe($versao);
+
     $this->actingAs($this->user)
-        ->get(route('profile.edit'))
-        ->assertInertia(fn (AssertableInertia $page) => $page->where('avatar', "/settings/profile/avatar?v={$versao}"));
+        ->get(route('dashboard'))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('auth.user.avatar', "/settings/profile/avatar?v={$nova}"));
 });
 
 // T7.17 e RN19
