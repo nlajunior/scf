@@ -2,15 +2,40 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Estado atual
+## Projeto
 
-O projeto (Controle de Gastos pessoais) ainda está na fase de planejamento: não há código, `compose.yaml` nem comandos de build ou teste. A fonte da verdade são os documentos em `docs/`:
+Controle de Gastos pessoais. A fonte da verdade são os documentos em `docs/`:
 
 - `docs/requisitos-controle-de-gastos.md`: requisitos (RF, RN, RNF), histórias de usuário, modelo de dados e plano de entregas
 - `docs/adr/adr-0001-arquitetura.md`: decisões de arquitetura
 - `docs/plano-de-desenvolvimento.md`: fases 0 a 6, com tarefas, critérios de aceite (`CA`), testes automatizados (`T`) e verificações manuais (`M`) numerados por fase
 
-Ao criar código, atualize esta seção com os comandos reais (subir o Docker, rodar o Pest, rodar um único teste e o lint).
+Cada tarefa do plano é uma issue no GitHub, agrupada por milestone (uma por fase), com uma issue de fechamento por fase.
+
+## Comandos
+
+Tudo roda no Docker, a partir da raiz (instalação completa no `README.md`). A aplicação Laravel fica em `web/`, montada em `/var/www/html` nos contêineres `app` e `vite`.
+
+```bash
+docker compose up -d                                              # http://localhost:8000, Mailpit em :8025
+docker compose exec app php artisan test                          # Pest, no banco scf_testing
+docker compose exec app php artisan test --filter=RegistrationTest    # um teste ou uma classe
+docker compose exec app composer lint                             # Pint (corrige); lint:check só verifica
+docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G
+docker compose exec vite npm run check                            # formatação e lint do front (vp check)
+docker compose exec vite npm run types:check                      # vue-tsc
+docker compose exec app php artisan wayfinder:generate --with-form    # após mudar rotas, se o vite não estiver rodando
+```
+
+A CI (`.github/workflows/tests.yml`) roda `composer ci:check`: `vp check`, `vue-tsc`, Pint, PHPStan e Pest, com MySQL.
+
+### Particularidades do ambiente
+
+- Os testes rodam em MySQL (`phpunit.xml` aponta para `scf_testing`), não em SQLite. `tests/TestCase.php` aborta a suíte se o banco não terminar em `_testing`. A verificação fica em `setUpTraits()` porque o `Pest.php` aplica o `RefreshDatabase` em cada classe, e o trait sobrescreveria um `beforeRefreshingDatabase()` do `TestCase`.
+- Os testes existentes do starter kit são classes PHPUnit (`test_*`), que o Pest executa normalmente.
+- O front importa rotas e controllers gerados pelo Wayfinder (`resources/js/routes`, `resources/js/actions`, fora do Git). Remover uma rota quebra os imports no front: rode `npm run types:check`.
+- O starter kit foi enxugado (D03): verificação de e-mail, 2FA e passkeys foram removidos. Não reative `Features::*` no `config/fortify.php` sem uma decisão.
+- No host, o PHPStan estoura o limite padrão de 128 MB de memória: rode no contêiner ou com `--memory-limit=1G`.
 
 Documentação, nomes de domínio (`Gasto`, `Categoria`, `Exportacao`, `CriarGasto`) e mensagens ao usuário são em português.
 

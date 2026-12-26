@@ -1,0 +1,93 @@
+# Controle de Gastos
+
+Sistema web para registrar gastos pessoais, organizá-los por categoria e consultar relatórios mensais.
+
+Feito com Laravel, Inertia e Vue.js, MySQL e Docker. As decisões de arquitetura estão em [`docs/adr/adr-0001-arquitetura.md`](docs/adr/adr-0001-arquitetura.md), os requisitos em [`docs/requisitos-controle-de-gastos.md`](docs/requisitos-controle-de-gastos.md) e as fases de desenvolvimento em [`docs/plano-de-desenvolvimento.md`](docs/plano-de-desenvolvimento.md).
+
+## Requisitos
+
+- [Docker](https://docs.docker.com/get-docker/) com o Docker Compose v2 (`docker compose`)
+- Git
+
+Não é preciso ter PHP, Composer nem Node instalados: tudo roda nos contêineres.
+
+## Instalação
+
+1. Clone o repositório e entre na pasta:
+
+   ```bash
+   git clone https://github.com/nlajunior/scf.git
+   cd scf
+   ```
+
+2. Crie o arquivo de configuração da aplicação:
+
+   ```bash
+   cp web/.env.example web/.env
+   ```
+
+3. **Linux:** se o seu usuário não tiver UID e GID 1000 (confira com `id -u` e `id -g`), informe-os em um `.env` na raiz, para que os arquivos criados nos contêineres pertençam a você:
+
+   ```bash
+   printf "UID=%s\nGID=%s\n" "$(id -u)" "$(id -g)" > .env
+   ```
+
+4. Construa as imagens e instale as dependências:
+
+   ```bash
+   docker compose build
+   docker compose run --rm app composer install
+   docker compose run --rm vite npm install
+   docker compose run --rm app php artisan key:generate
+   ```
+
+5. Suba os serviços e crie as tabelas:
+
+   ```bash
+   docker compose up -d
+   docker compose exec app php artisan migrate
+   ```
+
+6. Abra <http://localhost:8000/login>.
+
+## Endereços
+
+| Serviço | Endereço |
+|---|---|
+| Aplicação | <http://localhost:8000> |
+| Mailpit (e-mails enviados, como o de recuperação de senha) | <http://localhost:8025> |
+| MySQL (para um cliente de banco) | `127.0.0.1:3306`, usuário `scf`, senha `secret`, banco `scf` |
+
+Se alguma porta já estiver em uso, mude-a no `.env` da raiz com `APP_PORT`, `MAILPIT_UI_PORT`, `FORWARD_DB_PORT` ou `VITE_PORT`.
+
+O serviço `vite` recompila o front a cada alteração e atualiza a página no navegador.
+
+## Comandos do dia a dia
+
+```bash
+docker compose up -d            # subir os serviços
+docker compose down             # parar (os dados do MySQL ficam no volume)
+docker compose logs -f vite     # acompanhar os logs de um serviço
+
+docker compose exec app php artisan migrate                      # rodar migrations
+docker compose exec app php artisan test                         # rodar todos os testes
+docker compose exec app php artisan test --filter=RegistrationTest   # rodar um teste ou uma classe
+docker compose exec app composer lint                            # corrigir a formatação do PHP (Pint)
+docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G   # análise estática do PHP
+docker compose exec vite npm run check                           # formatação e lint do front
+docker compose exec vite npm run types:check                     # checagem de tipos do Vue/TypeScript
+```
+
+Os testes usam o banco `scf_testing`, separado do banco de desenvolvimento, e se recusam a rodar em um banco cujo nome não termine em `_testing`.
+
+O GitHub Actions roda formatação, lint, tipos, Pint, PHPStan e testes em cada pull request.
+
+## Problemas comuns
+
+**Os testes dizem que o banco `scf_testing` não existe.** O MySQL só cria esse banco quando o volume é criado pela primeira vez. Para criá-lo sem perder dados:
+
+```bash
+docker compose exec -T mysql mysql -uroot -psecret < docker/mysql/init.sql
+```
+
+**Quero começar com o banco vazio.** `docker compose down -v` apaga o volume do MySQL. Depois, repita o passo 5 da instalação.
