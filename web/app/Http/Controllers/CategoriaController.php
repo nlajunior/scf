@@ -23,7 +23,7 @@ class CategoriaController extends Controller
         return Inertia::render('categorias/Index', [
             'categorias' => $request->user()->categorias()
                 ->orderBy('nome')
-                ->get(['id', 'nome']),
+                ->get(['id', 'nome', 'limite_mensal']),
         ]);
     }
 
@@ -48,7 +48,7 @@ class CategoriaController extends Controller
         Gate::authorize('update', $categoria);
 
         return Inertia::render('categorias/Edit', [
-            'categoria' => $categoria->only(['id', 'nome']),
+            'categoria' => $categoria->only(['id', 'nome', 'limite_mensal']),
         ]);
     }
 

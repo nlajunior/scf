@@ -10,7 +10,7 @@ use App\Models\User;
 test('CriarCategoria grava a categoria para o usuário informado (T1.2)', function () {
     $user = User::factory()->create();
 
-    $categoria = app(CriarCategoria::class)->handle($user, ['nome' => 'Pets']);
+    $categoria = app(CriarCategoria::class)->handle($user, ['nome' => 'Pets', 'limite_mensal' => null]);
 
     expect($categoria->exists)->toBeTrue()
         ->and($categoria->user_id)->toBe($user->id);
@@ -20,7 +20,7 @@ test('CriarCategoria grava a categoria para o usuário informado (T1.2)', functi
 test('AtualizarCategoria altera o nome no banco (T1.2)', function () {
     $categoria = Categoria::factory()->create(['nome' => 'Pets']);
 
-    app(AtualizarCategoria::class)->handle($categoria, ['nome' => 'Animais']);
+    app(AtualizarCategoria::class)->handle($categoria, ['nome' => 'Animais', 'limite_mensal' => null]);
 
     $this->assertDatabaseHas('categorias', ['id' => $categoria->id, 'nome' => 'Animais']);
 });

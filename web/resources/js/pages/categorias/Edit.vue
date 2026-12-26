@@ -3,10 +3,10 @@ import { Head } from '@inertiajs/vue3';
 import CategoriaController from '@/actions/App/Http/Controllers/CategoriaController';
 import FormularioCategoria from '@/components/categorias/FormularioCategoria.vue';
 import Heading from '@/components/Heading.vue';
-import type { Categoria } from '@/types';
+import type { CategoriaComLimite } from '@/types';
 
 defineProps<{
-    categoria: Categoria;
+    categoria: CategoriaComLimite;
 }>();
 
 defineOptions({
@@ -26,6 +26,7 @@ defineOptions({
         <FormularioCategoria
             :acao="CategoriaController.update.form(categoria.id)"
             :nome="categoria.nome"
+            :limite-mensal="categoria.limite_mensal"
             texto-do-botao="Salvar"
         />
     </div>

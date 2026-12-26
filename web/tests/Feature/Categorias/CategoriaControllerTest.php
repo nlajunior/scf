@@ -24,8 +24,8 @@ test('a lista mostra somente as categorias do usuário, em ordem alfabética (T1
         );
 });
 
-test('as props enviam somente id e nome da categoria (ADR, regra 1)', function () {
-    $categoria = Categoria::factory()->create();
+test('as props enviam somente id, nome e limite da categoria (ADR, regra 1)', function () {
+    $categoria = Categoria::factory()->comLimite('500.00')->create();
 
     $this->actingAs($categoria->user)
         ->get(route('categorias.index'))
@@ -33,6 +33,7 @@ test('as props enviam somente id e nome da categoria (ADR, regra 1)', function (
             ->has('categorias.0', fn (Assert $item) => $item
                 ->where('id', $categoria->id)
                 ->where('nome', $categoria->nome)
+                ->where('limite_mensal', '500.00')
                 ->etc(false),
             ),
         );
@@ -41,7 +42,7 @@ test('as props enviam somente id e nome da categoria (ADR, regra 1)', function (
         ->get(route('categorias.edit', $categoria))
         ->assertInertia(fn (Assert $page) => $page
             ->component('categorias/Edit')
-            ->where('categoria', ['id' => $categoria->id, 'nome' => $categoria->nome]),
+            ->where('categoria', ['id' => $categoria->id, 'nome' => $categoria->nome, 'limite_mensal' => '500.00']),
         );
 });
 
