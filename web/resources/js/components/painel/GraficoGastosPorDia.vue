@@ -78,6 +78,9 @@ const opcoes = computed<ChartOptions<'bar'>>(() => ({
     responsive: true,
     maintainAspectRatio: false,
     animation: false,
+    // Tocar em qualquer ponto da coluna mostra o dia, sem precisar acertar
+    // a barra, que é fina em telas de 360 px.
+    interaction: { mode: 'index', intersect: false },
     plugins: {
         tooltip: {
             displayColors: false,

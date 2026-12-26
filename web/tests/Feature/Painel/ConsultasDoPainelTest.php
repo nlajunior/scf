@@ -173,3 +173,28 @@ test('o painel abre no mês atual e permite escolher outro mês (CA7.1)', functi
             ->where('inicio', '2026-01-01')
             ->where('fim', '2026-01-31'));
 });
+
+// T7.8: props públicas no navegador, só com o que a tela usa.
+test('as props do painel trazem só os campos exibidos (T7.8)', function () {
+    gastoEm($this->user, $this->mercado, '2026-03-05', '10.00', 'Feira');
+
+    $this->actingAs($this->user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Dashboard')
+            ->has('ultimos.0', fn (AssertableInertia $gasto) => $gasto
+                ->where('descricao', 'Feira')
+                ->where('valor', '10.00')
+                ->where('data', '2026-03-05')
+                ->where('categoria', 'Mercado')
+                ->has('id'))
+            ->has('categorias.0', fn (AssertableInertia $categoria) => $categoria
+                ->where('nome', 'Lazer')
+                ->has('id'))
+            ->has('dias.0', fn (AssertableInertia $dia) => $dia->has('data')->has('total')));
+
+    $props = array_keys($this->actingAs($this->user)->get(route('dashboard'))->viewData('page')['props']);
+    expect(array_values(array_diff($props, ['errors', 'name', 'auth', 'sidebarOpen', 'flash'])))->toEqualCanonicalizing([
+        'mes', 'mesAtual', 'categoria', 'inicio', 'fim', 'total', 'dias', 'ultimos', 'categorias',
+    ]);
+});
