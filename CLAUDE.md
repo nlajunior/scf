@@ -7,10 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 O projeto (Controle de Gastos pessoais) ainda está na fase de planejamento: não há código, `compose.yaml` nem comandos de build ou teste. A fonte da verdade são os documentos em `docs/`:
 
 - `docs/requisitos-controle-de-gastos.md`: requisitos (RF, RN, RNF), histórias de usuário, modelo de dados e plano de entregas
-- `docs/adr-0001-arquitetura.md`: decisões de arquitetura
+- `docs/adr/adr-0001-arquitetura.md`: decisões de arquitetura
 - `docs/plano-de-desenvolvimento.md`: fases 0 a 6, com tarefas, critérios de aceite (`CA`), testes automatizados (`T`) e verificações manuais (`M`) numerados por fase
 
-A estrutura prevista na ADR coloca a própria ADR em `docs/adr/`, mas por enquanto ela fica na raiz de `docs/`. Ao criar código, atualize esta seção com os comandos reais (subir o Docker, rodar o Pest, rodar um único teste e o lint).
+Ao criar código, atualize esta seção com os comandos reais (subir o Docker, rodar o Pest, rodar um único teste e o lint).
 
 Documentação, nomes de domínio (`Gasto`, `Categoria`, `Exportacao`, `CriarGasto`) e mensagens ao usuário são em português.
 

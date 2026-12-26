@@ -1,0 +1,11 @@
+# Variáveis de ambiente (senhas e chaves ficam fora do Git; versionar só o .env.example)
+.env
+.env.*
+!.env.example
+
+# Editores e sistema operacional
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
