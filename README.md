@@ -63,6 +63,8 @@ Se alguma porta já estiver em uso, mude-a no `.env` da raiz com `APP_PORT`, `MA
 
 O serviço `vite` recompila o front a cada alteração e atualiza a página no navegador. O `redis` guarda as filas e não fica exposto fora do Docker. O `horizon` executa os jobs, como o envio de e-mails, e o `scheduler` executa as tarefas agendadas em `routes/console.php`.
 
+No ambiente local, o painel do Horizon é livre. Nos demais ambientes, só pessoas logadas com um e-mail listado em `HORIZON_EMAILS` (no `web/.env`, separados por vírgula) o abrem; as outras recebem 403.
+
 O `horizon` carrega o código ao iniciar. Depois de mudar um job ou uma notificação, reinicie-o com `docker compose restart horizon`.
 
 ## Comandos do dia a dia
