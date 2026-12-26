@@ -8,7 +8,8 @@ Controle de Gastos pessoais. A fonte da verdade são os documentos em `docs/`:
 
 - `docs/requisitos-controle-de-gastos.md`: requisitos (RF, RN, RNF), histórias de usuário, modelo de dados e plano de entregas
 - `docs/adr/adr-0001-arquitetura.md`: decisões de arquitetura
-- `docs/plano-de-desenvolvimento.md`: fases 0 a 6, com tarefas, critérios de aceite (`CA`), testes automatizados (`T`) e verificações manuais (`M`) numerados por fase
+- `docs/adr/adr-0002-acesso-painel-e-filas.md`: verificação de e-mail, dois fatores, painel com gráfico, filas separadas e foto de perfil (pedidos do cliente após a Fase 5)
+- `docs/plano-de-desenvolvimento.md`: fases 0 a 8, com tarefas, critérios de aceite (`CA`), testes automatizados (`T`) e verificações manuais (`M`) numerados por fase
 
 Cada tarefa do plano é uma issue no GitHub, agrupada por milestone (uma por fase), com uma issue de fechamento por fase.
 
@@ -34,7 +35,7 @@ A CI (`.github/workflows/tests.yml`) roda `composer ci:check`: `vp check`, `vue-
 - Os testes rodam em MySQL (`phpunit.xml` aponta para `scf_testing`), não em SQLite. `tests/TestCase.php` aborta a suíte se o banco não terminar em `_testing`. A verificação fica em `setUpTraits()` porque o `Pest.php` aplica o `RefreshDatabase` em cada classe, e o trait sobrescreveria um `beforeRefreshingDatabase()` do `TestCase`.
 - Os testes existentes do starter kit são classes PHPUnit (`test_*`), que o Pest executa normalmente.
 - O front importa rotas e controllers gerados pelo Wayfinder (`resources/js/routes`, `resources/js/actions`, fora do Git). Remover uma rota quebra os imports no front: rode `npm run types:check`.
-- O starter kit foi enxugado (D03): verificação de e-mail, 2FA e passkeys foram removidos. Não reative `Features::*` no `config/fortify.php` sem uma decisão.
+- O starter kit foi enxugado (D03): verificação de e-mail, 2FA e passkeys foram removidos. A ADR 0002 traz de volta a verificação de e-mail e o 2FA na Fase 6, a partir do commit `cff8400`; as passkeys continuam fora.
 - O `horizon` carrega o código e o `.env` ao iniciar: depois de mudar um job, uma notificação, uma tradução ou o `.env`, rode `docker compose restart horizon`.
 - No host, o PHPStan estoura o limite padrão de 128 MB de memória: rode no contêiner ou com `--memory-limit=1G`.
 

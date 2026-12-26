@@ -3,9 +3,9 @@
 | Campo | Valor |
 |---|---|
 | Data | 25/12/2026 |
-| Status | Aceita (as decisões da seção 2.2 ainda são propostas) |
+| Status | Aceita (as decisões da seção 2.2 ainda são propostas). Complementada pela ADR 0002 |
 | Projeto | Controle de Gastos |
-| Documentos relacionados | `requisitos-controle-de-gastos.md` e `plano-de-desenvolvimento.md` |
+| Documentos relacionados | `requisitos-controle-de-gastos.md`, `plano-de-desenvolvimento.md` e `adr-0002-acesso-painel-e-filas.md` |
 
 **Histórico de revisões**
 
@@ -20,6 +20,8 @@
 | 7 | Definidos: Pest com MySQL de testes, fuso horário, exclusão de conta e entrega do CSV |
 
 As revisões foram feitas neste mesmo arquivo porque o desenvolvimento ainda não começou. Depois do início, mudanças de arquitetura devem gerar uma nova ADR.
+
+A ADR 0002 (26/12/2026) acrescenta verificação de e-mail, dois fatores, o painel com gráfico e a separação das filas. Onde as duas tratam do mesmo tema, vale a ADR 0002.
 
 ## 1. Contexto
 
