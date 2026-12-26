@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,9 +40,31 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $this->usuario($request->user()),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * Dados do usuário enviados a todas as páginas. As props ficam visíveis
+     * no navegador (ADR 0001, seção 5, regra 1): só os campos que as telas
+     * usam, nunca o model inteiro, que tem a senha e o segredo dos dois
+     * fatores (ADR 0002, seção 2.2).
+     *
+     * @return array{id: int, name: string, email: string, email_verified_at: ?string}|null
+     */
+    private function usuario(?User $user): ?array
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'email_verified_at' => $user->email_verified_at?->toIso8601String(),
         ];
     }
 }
