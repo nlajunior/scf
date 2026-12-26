@@ -15,9 +15,9 @@ class ExcluirConta
 {
     public function handle(User $user): void
     {
-        $pastaDasExportacoes = "exportacoes/{$user->id}";
+        $pastas = ["exportacoes/{$user->id}", "avatars/{$user->id}"];
 
-        DB::transaction(function () use ($user, $pastaDasExportacoes) {
+        DB::transaction(function () use ($user, $pastas) {
             $user->exportacoes()->delete();
             $user->gastos()->delete();
             $user->categorias()->delete();
@@ -25,7 +25,12 @@ class ExcluirConta
 
             // Os arquivos só saem depois do commit: se a transação falhar, a
             // conta continua com os arquivos dela.
-            DB::afterCommit(fn () => Storage::disk('local')->deleteDirectory($pastaDasExportacoes));
+            // Vale para as exportações e para a foto de perfil (RN19).
+            DB::afterCommit(function () use ($pastas) {
+                foreach ($pastas as $pasta) {
+                    Storage::disk('local')->deleteDirectory($pasta);
+                }
+            });
         });
     }
 }
