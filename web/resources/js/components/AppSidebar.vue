@@ -1,20 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import {
-    BookOpen,
-    ChartPie,
-    FileDown,
-    FolderGit2,
-    LayoutGrid,
-    Receipt,
-    Tags,
-} from '@lucide/vue';
+import { ChartPie, FileDown, LayoutGrid, Receipt, Tags } from '@lucide/vue';
 import CategoriaController from '@/actions/App/Http/Controllers/CategoriaController';
 import ExportacaoController from '@/actions/App/Http/Controllers/ExportacaoController';
 import GastoController from '@/actions/App/Http/Controllers/GastoController';
 import ResumoController from '@/actions/App/Http/Controllers/ResumoController';
 import AppLogo from '@/components/AppLogo.vue';
-import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -31,7 +22,7 @@ import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'Painel',
         href: dashboard(),
         icon: LayoutGrid,
     },
@@ -56,19 +47,6 @@ const mainNavItems: NavItem[] = [
         icon: FileDown,
     },
 ];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
 </script>
 
 <template>
@@ -90,7 +68,6 @@ const footerNavItems: NavItem[] = [
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>
