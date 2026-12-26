@@ -5,10 +5,11 @@ import CategoriaController from '@/actions/App/Http/Controllers/CategoriaControl
 import ExcluirCategoria from '@/components/categorias/ExcluirCategoria.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
-import type { Categoria } from '@/types';
+import { formatarMoeda } from '@/lib/formatacao';
+import type { CategoriaComLimite } from '@/types';
 
 defineProps<{
-    categorias: Categoria[];
+    categorias: CategoriaComLimite[];
 }>();
 
 defineOptions({
@@ -47,7 +48,17 @@ defineOptions({
                 :key="categoria.id"
                 class="flex items-center justify-between gap-2 py-2 pr-2 pl-4"
             >
-                <span class="min-w-0 truncate">{{ categoria.nome }}</span>
+                <div class="min-w-0">
+                    <p class="truncate">{{ categoria.nome }}</p>
+                    <p
+                        v-if="categoria.limite_mensal"
+                        class="truncate text-sm text-muted-foreground"
+                        data-test="limite"
+                    >
+                        Limite de
+                        {{ formatarMoeda(categoria.limite_mensal) }} por mês
+                    </p>
+                </div>
                 <div class="flex shrink-0 items-center">
                     <Button
                         variant="ghost"

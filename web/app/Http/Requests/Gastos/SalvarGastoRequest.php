@@ -4,6 +4,7 @@ namespace App\Http\Requests\Gastos;
 
 use App\Models\Gasto;
 use App\Models\User;
+use App\Support\ValorDecimal;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,25 +25,13 @@ class SalvarGastoRequest extends FormRequest
     }
 
     /**
-     * Aceita o valor no formato brasileiro, como "49,90" ou "1.234,56", e o
-     * converte para o formato com ponto antes da validação. Sem vírgula, o
-     * valor segue como veio: "49.90" continua "49.90".
+     * Aceita o valor no formato brasileiro, como "49,90" ou "1.234,56".
      */
     protected function prepareForValidation(): void
     {
-        $valor = $this->input('valor');
-
-        if (! is_string($valor)) {
-            return;
+        if ($this->has('valor')) {
+            $this->merge(['valor' => ValorDecimal::normalizar($this->input('valor'))]);
         }
-
-        $valor = str_replace(['R$', ' ', "\u{00A0}"], '', $valor);
-
-        if (str_contains($valor, ',')) {
-            $valor = str_replace(['.', ','], ['', '.'], $valor);
-        }
-
-        $this->merge(['valor' => $valor]);
     }
 
     /**
