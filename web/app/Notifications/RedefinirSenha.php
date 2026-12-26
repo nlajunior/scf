@@ -16,12 +16,28 @@ class RedefinirSenha extends ResetPassword implements ShouldQueue
 {
     use Queueable;
 
+    /**
+     * Tentativas antes de o envio ir para a lista de falhas do Horizon.
+     */
+    public int $tries = 3;
+
     public function __construct(#[\SensitiveParameter] string $token)
     {
         parent::__construct($token);
 
         // Só entra na fila depois do commit, se houver uma transação aberta.
         $this->afterCommit();
+    }
+
+    /**
+     * Segundos de espera antes da segunda e da terceira tentativa, para dar
+     * tempo de o servidor de e-mail voltar.
+     *
+     * @return list<int>
+     */
+    public function backoff(): array
+    {
+        return [10, 60];
     }
 
     /**
