@@ -41,7 +41,7 @@ As fases 0 a 7 correspondem às entregas 0 a 7 do documento de requisitos. A Fas
 
 ## 2. Resultado da análise
 
-A análise encontrou os pontos abaixo. As decisões D01, D02, D04 e D08 foram confirmadas em 26/12/2026 e já constam nos documentos de base. As demais podem ser alteradas até o início da fase indicada. As decisões D10 a D15 vêm dos pedidos do cliente: D10 e D11 devem ser validadas com ele antes da Fase 6, e D12 a D15 antes da Fase 7.
+A análise encontrou os pontos abaixo. As decisões D01, D02, D04 e D08 foram confirmadas em 26/12/2026 e já constam nos documentos de base. As demais podem ser alteradas até o início da fase indicada. As decisões D10 a D15 vêm dos pedidos do cliente e foram validadas com ele em 26/12/2026.
 
 | ID | Ponto em aberto | Decisão adotada | Fase |
 |---|---|---|---|
@@ -420,7 +420,7 @@ O starter kit já traz testes de autenticação. Reaproveite-os e complete o que
 
 **Requisitos:** RF18 a RF21, RN13 a RN16, RNF05, RNF10 | **Histórias:** HU09, HU10 e HU11
 
-**Antes de começar:** validar com o cliente as decisões D10 e D11.
+**Antes de começar:** decisões D10 e D11, validadas com o cliente em 26/12/2026.
 
 ### Tarefas
 
@@ -487,7 +487,7 @@ As telas e os testes removidos no commit `cff8400` servem de ponto de partida (A
 
 **Requisitos:** RF22 a RF26, RN05, RN11, RN17 a RN19, RNF06, RNF07, RNF11 | **Histórias:** HU12 e HU13
 
-**Antes de começar:** validar com o cliente as decisões D12 a D15.
+**Antes de começar:** decisões D12 a D15, validadas com o cliente em 26/12/2026.
 
 ### Tarefas
 

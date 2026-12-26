@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Data | 26/12/2026 |
-| Status | Proposta |
+| Status | Aceita em 26/12/2026 |
 | Projeto | Controle de Gastos |
 | Complementa | ADR 0001, revisão 7 |
 | Documentos relacionados | `requisitos-controle-de-gastos.md` (versão 1.5) e `plano-de-desenvolvimento.md` (versão 1.2) |

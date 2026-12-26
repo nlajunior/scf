@@ -4,7 +4,7 @@
 |---|---|
 | Versão | 1.5 |
 | Data | 26/12/2026 |
-| Status | Entregas 0 a 5 aprovadas pelo cliente em 26/12/2026. Requisitos da versão 1.5 em validação |
+| Status | Entregas 0 a 5 aprovadas pelo cliente em 26/12/2026. Requisitos da versão 1.5 validados em 26/12/2026 |
 | Tecnologia | Laravel com Inertia e Vue.js, MySQL, Redis e Docker |
 | Documentos relacionados | `adr/adr-0001-arquitetura.md`, `adr/adr-0002-acesso-painel-e-filas.md` e `plano-de-desenvolvimento.md` |
 
@@ -356,4 +356,4 @@ As decisões abaixo foram confirmadas em 25/12/2026. Alterá-las exige uma nova 
 5. O sistema registra somente gastos, sem receitas.
 6. O aplicativo de celular é uma possibilidade, não um requisito desta versão.
 
-Em 26/12/2026, o cliente pediu os recursos da versão 1.5. As escolhas ainda abertas sobre eles (se os dois fatores são obrigatórios, o tipo do gráfico, os filtros do painel e os limites da foto de perfil) estão nas decisões D10 a D15 do plano de desenvolvimento e devem ser validadas com o cliente antes do início da fase correspondente.
+Em 26/12/2026, o cliente pediu os recursos da versão 1.5. As escolhas sobre eles (se os dois fatores são obrigatórios, o tipo do gráfico, os filtros do painel e os limites da foto de perfil) estão nas decisões D10 a D15 do plano de desenvolvimento, validadas com o cliente na mesma data.
