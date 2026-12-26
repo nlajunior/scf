@@ -7,6 +7,7 @@ use App\Enums\StatusExportacao;
 use App\Models\Exportacao;
 use App\Models\Gasto;
 use App\Support\CsvDeGastos;
+use App\Support\Filas;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +29,13 @@ class GerarExportacaoCsv implements ShouldQueue
     public int $tries = 3;
 
     /**
+     * Segundos até o worker interromper o job. Fica abaixo do retry_after da
+     * conexão redis (360 s): senão, o Redis entregaria a outro processo uma
+     * exportação que ainda está rodando.
+     */
+    public int $timeout = 300;
+
+    /**
      * Se a conta foi excluída antes de o job rodar, a exportação não existe
      * mais e o job é descartado.
      */
@@ -38,6 +46,9 @@ class GerarExportacaoCsv implements ShouldQueue
         // Só entra na fila depois do commit que gravou a exportação (ADR,
         // regra 4).
         $this->afterCommit();
+
+        // Fila própria, para não atrasar os e-mails (RNF10).
+        $this->onQueue(Filas::EXPORTACOES);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Filas;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -27,6 +28,16 @@ class RedefinirSenha extends ResetPassword implements ShouldQueue
 
         // Só entra na fila depois do commit, se houver uma transação aberta.
         $this->afterCommit();
+    }
+
+    /**
+     * O e-mail sai pela fila própria de e-mails (RNF10).
+     *
+     * @return array<string, string>
+     */
+    public function viaQueues(): array
+    {
+        return ['mail' => Filas::EMAILS];
     }
 
     /**
