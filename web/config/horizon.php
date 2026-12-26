@@ -206,7 +206,12 @@ return [
             'maxTime' => 0,
             'maxJobs' => 0,
             'memory' => 128,
-            'tries' => 1,
+            // Padrão para todos os jobs (ADR 2.1): até 3 tentativas, com 10 s
+            // antes da segunda e 30 s antes da terceira. Depois disso, o job
+            // vai para a lista de falhas do painel. Um job pode definir os
+            // próprios valores ($tries e backoff()), que têm prioridade.
+            'tries' => 3,
+            'backoff' => [10, 30],
             'timeout' => 60,
             'nice' => 0,
         ],
