@@ -2,7 +2,7 @@
 
 Sistema web para registrar gastos pessoais, organizá-los por categoria e consultar relatórios mensais.
 
-Feito com Laravel, Inertia e Vue.js, MySQL e Docker. As decisões de arquitetura estão em [`docs/adr/adr-0001-arquitetura.md`](docs/adr/adr-0001-arquitetura.md), os requisitos em [`docs/requisitos-controle-de-gastos.md`](docs/requisitos-controle-de-gastos.md) e as fases de desenvolvimento em [`docs/plano-de-desenvolvimento.md`](docs/plano-de-desenvolvimento.md).
+Feito com Laravel, Inertia e Vue.js, MySQL e Docker. As decisões de arquitetura estão em [`docs/adr/adr-0001-arquitetura.md`](docs/adr/adr-0001-arquitetura.md) e [`docs/adr/adr-0002-acesso-painel-e-filas.md`](docs/adr/adr-0002-acesso-painel-e-filas.md), os requisitos em [`docs/requisitos-controle-de-gastos.md`](docs/requisitos-controle-de-gastos.md) e as fases de desenvolvimento em [`docs/plano-de-desenvolvimento.md`](docs/plano-de-desenvolvimento.md).
 
 ## Requisitos
 
@@ -48,26 +48,42 @@ Não é preciso ter PHP, Composer nem Node instalados: tudo roda nos contêinere
    docker compose exec app php artisan migrate
    ```
 
-6. Abra <http://localhost:8000/login>.
+6. Abra <http://localhost:8000> e crie uma conta. O link de confirmação do e-mail chega ao Mailpit (<http://localhost:8025>); sem confirmá-lo, só as configurações da conta ficam disponíveis.
 
 ## Endereços
 
 | Serviço | Endereço |
 |---|---|
 | Aplicação | <http://localhost:8000> |
-| Mailpit (e-mails enviados, como o de recuperação de senha) | <http://localhost:8025> |
+| Mailpit (e-mails enviados: confirmação de e-mail e recuperação de senha) | <http://localhost:8025> |
 | Horizon (filas e jobs) | <http://localhost:8000/horizon> |
 | MySQL (para um cliente de banco) | `127.0.0.1:3306`, usuário `scf`, senha `secret`, banco `scf` |
 
 Se alguma porta já estiver em uso, mude-a no `.env` da raiz com `APP_PORT`, `MAILPIT_UI_PORT`, `FORWARD_DB_PORT` ou `VITE_PORT`.
 
-O serviço `vite` recompila o front a cada alteração e atualiza a página no navegador. O `redis` guarda as filas e não fica exposto fora do Docker. O `horizon` executa os jobs, como o envio de e-mails, e o `scheduler` executa as tarefas agendadas em `routes/console.php`.
+O serviço `vite` recompila o front a cada alteração e atualiza a página no navegador. O `redis` guarda as filas e não fica exposto fora do Docker. O `horizon` executa os jobs e o `scheduler` executa as tarefas agendadas em `routes/console.php`.
+
+O `horizon` tem dois supervisores, um para cada fila (`web/app/Support/Filas.php`), para que uma exportação demorada não atrase os e-mails:
+
+| Supervisor | Filas | Processos | Tempo limite |
+|---|---|---|---|
+| `supervisor-emails` | `emails` (confirmação e recuperação de senha) e `default` | até 2 | 30 s |
+| `supervisor-exportacoes` | `exportacoes` (arquivos CSV) | 1 | 300 s |
+
+O `retry_after` da conexão `redis` é de 360 s: precisa ficar acima do maior tempo limite, ou um job ainda em execução seria entregue de novo a outro processo. Para pausar só as exportações, use `docker compose exec horizon php artisan horizon:pause-supervisor <nome>`, com o nome que `horizon:supervisors` mostra.
 
 As exportações em CSV são geradas pelo `horizon` e gravadas em `web/storage/app/private/exportacoes`, fora da pasta pública. O `scheduler` roda `exportacoes:limpar` a cada 15 minutos e apaga os arquivos com mais de 24 horas.
 
 No ambiente local, o painel do Horizon é livre. Nos demais ambientes, só pessoas logadas com um e-mail listado em `HORIZON_EMAILS` (no `web/.env`, separados por vírgula) o abrem; as outras recebem 403.
 
 O `horizon` carrega o código e o `.env` ao iniciar. Depois de mudar um job, uma notificação, uma tradução ou o `.env`, reinicie-o com `docker compose restart horizon`.
+
+## Acesso
+
+- **Página inicial:** `/` leva ao login; quem já entrou vai para o painel.
+- **Confirmação de e-mail:** a conta criada recebe um link válido por 60 minutos. Até confirmar, painel, gastos, categorias, resumo e exportações levam à tela de confirmação; perfil, segurança, exclusão da conta e saída continuam disponíveis. Trocar o e-mail no perfil exige confirmar de novo.
+- **Dois fatores:** opcionais, ativados em Configurações > Segurança com um aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 2FAS). A tela pede a senha antes de abrir. Depois de ativos, o login pede o código do aplicativo ou um dos 8 códigos de recuperação, que valem uma vez cada.
+- **`APP_KEY`:** o segredo dos dois fatores é gravado criptografado com ela. Trocar a chave invalida os dois fatores de todas as contas.
 
 ## Comandos do dia a dia
 
@@ -95,7 +111,7 @@ O GitHub Actions roda formatação, lint, tipos, Pint, PHPStan e testes em cada 
 docker compose exec app php artisan db:seed --class=DesempenhoSeeder
 ```
 
-Cria o usuário `desempenho@example.test` (senha `password`) com 10.000 gastos espalhados pelos últimos três anos, para medir a listagem (RNF07). Rodar de novo recria os gastos desse usuário. O seeder não roda em produção.
+Cria o usuário `desempenho@example.test` (senha `password`, e-mail já confirmado) com 10.000 gastos espalhados pelos últimos três anos, para medir a listagem (RNF07). Rodar de novo recria os gastos desse usuário. O seeder não roda em produção.
 
 ## Problemas comuns
 
