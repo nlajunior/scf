@@ -35,7 +35,9 @@ A CI (`.github/workflows/tests.yml`) roda `composer ci:check`: `vp check`, `vue-
 - Os testes rodam em MySQL (`phpunit.xml` aponta para `scf_testing`), não em SQLite. `tests/TestCase.php` aborta a suíte se o banco não terminar em `_testing`. A verificação fica em `setUpTraits()` porque o `Pest.php` aplica o `RefreshDatabase` em cada classe, e o trait sobrescreveria um `beforeRefreshingDatabase()` do `TestCase`.
 - Os testes existentes do starter kit são classes PHPUnit (`test_*`), que o Pest executa normalmente.
 - O front importa rotas e controllers gerados pelo Wayfinder (`resources/js/routes`, `resources/js/actions`, fora do Git). Remover uma rota quebra os imports no front: rode `npm run types:check`.
-- O starter kit foi enxugado (D03): verificação de e-mail, 2FA e passkeys foram removidos. A ADR 0002 traz de volta a verificação de e-mail e o 2FA na Fase 6, a partir do commit `cff8400`; as passkeys continuam fora.
+- Verificação de e-mail e 2FA estão ativos (ADR 0002, Fase 6); as passkeys continuam fora (D03). As rotas do domínio ficam no grupo `auth` + `verified` de `routes/web.php`; as configurações ficam só com `auth` (D11). Nos testes, `User::factory()` cria contas confirmadas: use `unverified()` e `withTwoFactor()` para os outros casos. A tela `security.edit` exige `password.confirm`: nos testes, `withSession(['auth.password_confirmed_at' => time()])`.
+- `auth.user` (props compartilhadas no `HandleInertiaRequests`) tem campos explícitos. Ao precisar de outro campo do usuário no front, acrescente-o ali, nunca o model inteiro.
+- Filas: `emails` e `exportacoes`, com nomes em `App\Support\Filas` e um supervisor do Horizon cada. Notificações por e-mail usam `viaQueues(['mail' => Filas::EMAILS])`; jobs novos definem a fila no construtor. O `timeout` de um supervisor fica abaixo do `retry_after` da conexão `redis` (360 s).
 - O `horizon` carrega o código e o `.env` ao iniciar: depois de mudar um job, uma notificação, uma tradução ou o `.env`, rode `docker compose restart horizon`.
 - No host, o PHPStan estoura o limite padrão de 128 MB de memória: rode no contêiner ou com `--memory-limit=1G`.
 
@@ -68,7 +70,7 @@ Documentação, nomes de domínio (`Gasto`, `Categoria`, `Exportacao`, `CriarGas
 - Jobs são idempotentes e enviados somente após o commit da transação. Exportação CSV: job na fila, armazenamento privado, tela de status, link válido por 24 h e limpeza agendada pelo `scheduler`. Células iniciadas por `=` são tratadas como texto.
 - O painel do Horizon tem acesso restrito fora do ambiente local, aos e-mails de `HORIZON_EMAILS` (gate `viewHorizon` no `HorizonServiceProvider`). Faça `php artisan horizon:terminate` a cada deploy.
 - O contêiner `vite` precisa de uma imagem com Node e PHP, caso o starter kit use Wayfinder.
-- Recursos do starter kit fora dos requisitos (verificação de e-mail, 2FA) devem ser desativados.
+- Recursos do starter kit fora dos requisitos ficam desativados. Hoje, só as passkeys (D03); verificação de e-mail e 2FA voltaram pela ADR 0002.
 
 ## Fluxo de trabalho (plano, seção 3)
 
