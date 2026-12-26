@@ -6,7 +6,9 @@ use App\Http\Controllers\GastoController;
 use App\Http\Controllers\ResumoController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+// Sem página inicial (RF21): o visitante vai para o login, e o usuário
+// autenticado que chega ao login é levado ao painel pelo middleware guest.
+Route::redirect('/', '/login')->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
