@@ -3,12 +3,14 @@ import { Link } from '@inertiajs/vue3';
 import {
     BookOpen,
     ChartPie,
+    FileDown,
     FolderGit2,
     LayoutGrid,
     Receipt,
     Tags,
 } from '@lucide/vue';
 import CategoriaController from '@/actions/App/Http/Controllers/CategoriaController';
+import ExportacaoController from '@/actions/App/Http/Controllers/ExportacaoController';
 import GastoController from '@/actions/App/Http/Controllers/GastoController';
 import ResumoController from '@/actions/App/Http/Controllers/ResumoController';
 import AppLogo from '@/components/AppLogo.vue';
@@ -47,6 +49,11 @@ const mainNavItems: NavItem[] = [
         title: 'Categorias',
         href: CategoriaController.index(),
         icon: Tags,
+    },
+    {
+        title: 'Exportações',
+        href: ExportacaoController.index(),
+        icon: FileDown,
     },
 ];
 
