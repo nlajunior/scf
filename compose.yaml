@@ -67,6 +67,18 @@ services:
       timeout: 5s
       retries: 20
 
+  # Executa os jobs das filas. O processo carrega o código ao iniciar: depois de
+  # mudar um job ou uma notificação, rode `docker compose restart horizon`.
+  horizon:
+    <<: *php
+    command: ["php", "artisan", "horizon"]
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   # Executa as tarefas agendadas (routes/console.php), como o horizon:snapshot.
   scheduler:
     <<: *php

@@ -56,18 +56,21 @@ Não é preciso ter PHP, Composer nem Node instalados: tudo roda nos contêinere
 |---|---|
 | Aplicação | <http://localhost:8000> |
 | Mailpit (e-mails enviados, como o de recuperação de senha) | <http://localhost:8025> |
+| Horizon (filas e jobs) | <http://localhost:8000/horizon> |
 | MySQL (para um cliente de banco) | `127.0.0.1:3306`, usuário `scf`, senha `secret`, banco `scf` |
 
 Se alguma porta já estiver em uso, mude-a no `.env` da raiz com `APP_PORT`, `MAILPIT_UI_PORT`, `FORWARD_DB_PORT` ou `VITE_PORT`.
 
-O serviço `vite` recompila o front a cada alteração e atualiza a página no navegador. O `redis` guarda as filas e não fica exposto fora do Docker. O `scheduler` executa as tarefas agendadas em `routes/console.php`.
+O serviço `vite` recompila o front a cada alteração e atualiza a página no navegador. O `redis` guarda as filas e não fica exposto fora do Docker. O `horizon` executa os jobs, como o envio de e-mails, e o `scheduler` executa as tarefas agendadas em `routes/console.php`.
+
+O `horizon` carrega o código ao iniciar. Depois de mudar um job ou uma notificação, reinicie-o com `docker compose restart horizon`.
 
 ## Comandos do dia a dia
 
 ```bash
 docker compose up -d            # subir os serviços
 docker compose down             # parar (os dados do MySQL ficam no volume)
-docker compose logs -f vite     # acompanhar os logs de um serviço
+docker compose logs -f horizon  # acompanhar os logs de um serviço
 
 docker compose exec app php artisan migrate                      # rodar migrations
 docker compose exec app php artisan test                         # rodar todos os testes

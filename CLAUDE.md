@@ -35,6 +35,7 @@ A CI (`.github/workflows/tests.yml`) roda `composer ci:check`: `vp check`, `vue-
 - Os testes existentes do starter kit são classes PHPUnit (`test_*`), que o Pest executa normalmente.
 - O front importa rotas e controllers gerados pelo Wayfinder (`resources/js/routes`, `resources/js/actions`, fora do Git). Remover uma rota quebra os imports no front: rode `npm run types:check`.
 - O starter kit foi enxugado (D03): verificação de e-mail, 2FA e passkeys foram removidos. Não reative `Features::*` no `config/fortify.php` sem uma decisão.
+- O `horizon` carrega o código ao iniciar: depois de mudar um job ou uma notificação, rode `docker compose restart horizon`.
 - No host, o PHPStan estoura o limite padrão de 128 MB de memória: rode no contêiner ou com `--memory-limit=1G`.
 
 Documentação, nomes de domínio (`Gasto`, `Categoria`, `Exportacao`, `CriarGasto`) e mensagens ao usuário são em português.
@@ -43,7 +44,7 @@ Documentação, nomes de domínio (`Gasto`, `Categoria`, `Exportacao`, `CriarGas
 
 - Uma única aplicação **Laravel + Inertia + Vue.js**, criada a partir do starter kit oficial com Vue. Não há API separada, Vue Router nem Pinia, a menos que surja necessidade. As rotas ficam em `routes/web.php`, e os controllers chamam `Inertia::render('Gastos/Index', [...])`.
 - **Monorepo**: a aplicação Laravel fica em `web/` (sem `.git` próprio). Dockerfiles e Nginx ficam em `docker/` e `compose.yaml` na raiz. `mobile/` só será criada se o app de celular for aprovado, o que exige uma nova ADR.
-- **MySQL**, **Redis + Horizon** para filas, tudo em **Docker Compose**. Os serviços entram aos poucos: `nginx`, `app`, `vite`, `mysql` e `mailpit` na Fase 0; `redis`, `horizon` e `scheduler` na Fase 3. Até a Fase 3, use `QUEUE_CONNECTION=sync`.
+- **MySQL**, **Redis + Horizon** para filas, tudo em **Docker Compose**. Serviços: `nginx`, `app`, `vite`, `mysql`, `mailpit`, `redis`, `horizon` e `scheduler`. Em desenvolvimento a fila é `redis`; nos testes, `sync` (`phpunit.xml`).
 - **Testes com Pest** usando um banco MySQL de testes separado (não SQLite). A CI roda no GitHub Actions.
 - Fuso horário da aplicação: `America/Fortaleza`. A RN02 (data do gasto não pode ser futura) depende disso.
 
