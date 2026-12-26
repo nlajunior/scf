@@ -15,6 +15,7 @@ class ExcluirConta
     public function handle(User $user): void
     {
         DB::transaction(function () use ($user) {
+            $user->gastos()->delete();
             $user->categorias()->delete();
             $user->delete();
         });
