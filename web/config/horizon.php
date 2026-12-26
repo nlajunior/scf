@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Filas;
 use Illuminate\Support\Str;
 
 return [
@@ -112,7 +113,9 @@ return [
     */
 
     'waits' => [
-        'redis:default' => 60,
+        'redis:'.Filas::EMAILS => 30,
+        'redis:'.Filas::EXPORTACOES => 300,
+        'redis:'.Filas::PADRAO => 60,
     ],
 
     /*
@@ -211,40 +214,64 @@ return [
     |
     */
 
+    // Dois supervisores (RNF10, ADR 0002, seção 2.5): uma exportação demorada
+    // ocupa só o processo de exportações, e os e-mails continuam saindo.
+    //
+    // Padrão para todos os jobs (ADR 0001, seção 2.1): até 3 tentativas, com
+    // 10 s antes da segunda e 30 s antes da terceira. Depois disso, o job vai
+    // para a lista de falhas do painel. Um job pode definir os próprios
+    // valores ($tries e backoff()), que têm prioridade.
+    //
+    // O timeout de cada supervisor fica abaixo do retry_after da conexão
+    // redis (config/queue.php).
     'defaults' => [
-        'supervisor-1' => [
+        'supervisor-emails' => [
             'connection' => 'redis',
-            'queue' => ['default'],
+            // A fila de e-mails é atendida antes da padrão.
+            'queue' => [Filas::EMAILS, Filas::PADRAO],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 1,
+            'minProcesses' => 1,
+            'maxProcesses' => 2,
             'maxTime' => 0,
             'maxJobs' => 0,
             'memory' => 128,
-            // Padrão para todos os jobs (ADR 2.1): até 3 tentativas, com 10 s
-            // antes da segunda e 30 s antes da terceira. Depois disso, o job
-            // vai para a lista de falhas do painel. Um job pode definir os
-            // próprios valores ($tries e backoff()), que têm prioridade.
             'tries' => 3,
             'backoff' => [10, 30],
-            'timeout' => 60,
+            'timeout' => 30,
+            'nice' => 0,
+        ],
+        'supervisor-exportacoes' => [
+            'connection' => 'redis',
+            'queue' => [Filas::EXPORTACOES],
+            'balance' => 'simple',
+            'minProcesses' => 1,
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 3,
+            'backoff' => [10, 30],
+            'timeout' => 300,
             'nice' => 0,
         ],
     ],
 
     'environments' => [
         'production' => [
-            'supervisor-1' => [
-                'maxProcesses' => 10,
+            'supervisor-emails' => [
+                'maxProcesses' => 4,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
+            ],
+            'supervisor-exportacoes' => [
+                'maxProcesses' => 2,
             ],
         ],
 
         'local' => [
-            'supervisor-1' => [
-                'maxProcesses' => 3,
-            ],
+            'supervisor-emails' => [],
+            'supervisor-exportacoes' => [],
         ],
     ],
 
