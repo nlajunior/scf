@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { valorParaCampo } from '@/lib/formatacao';
 import type { Categoria, GastoEdicao } from '@/types';
 import type { RouteFormDefinition } from '@/wayfinder';
 
@@ -58,7 +59,7 @@ defineProps<{
             <Input
                 id="valor"
                 name="valor"
-                :default-value="gasto?.valor"
+                :default-value="gasto ? valorParaCampo(gasto.valor) : undefined"
                 required
                 inputmode="decimal"
                 autocomplete="off"
