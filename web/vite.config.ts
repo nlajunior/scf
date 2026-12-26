@@ -32,6 +32,14 @@ export default defineConfig({
         }),
     ]),
     server: {
+        // Dentro do Docker, o servidor do Vite precisa escutar fora do
+        // contêiner, e o navegador o acessa por localhost.
+        host: '0.0.0.0',
+        port: 5173,
+        strictPort: true,
+        hmr: {
+            host: 'localhost',
+        },
         watch: {
             ignored: [
                 '**/.agents/**',
