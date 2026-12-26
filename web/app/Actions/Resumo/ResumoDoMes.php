@@ -9,11 +9,12 @@ use Illuminate\Support\Facades\DB;
 class ResumoDoMes
 {
     /**
-     * Total do mês (RF11) e total por categoria (RF12) dos gastos do usuário.
+     * Total do mês (RF11) e total por categoria (RF12) dos gastos do usuário,
+     * com o limite mensal de cada categoria (RF13).
      * As somas são feitas pelo banco, em decimal, e chegam como texto
      * ("0.30"), sem passar por ponto flutuante (RNF08).
      *
-     * @return array{total: string, categorias: array<int, array{id: int, nome: string, total: string}>}
+     * @return array{total: string, categorias: array<int, array{id: int, nome: string, limite: ?string, total: string}>}
      */
     public function handle(User $user, CarbonInterface $mes): array
     {
@@ -30,14 +31,15 @@ class ResumoDoMes
 
         $categorias = $gastosDoMes()->toBase()
             ->join('categorias', 'categorias.id', '=', 'gastos.categoria_id')
-            ->groupBy('categorias.id', 'categorias.nome')
-            ->select('categorias.id', 'categorias.nome', DB::raw('SUM(gastos.valor) AS total'))
+            ->groupBy('categorias.id', 'categorias.nome', 'categorias.limite_mensal')
+            ->select('categorias.id', 'categorias.nome', 'categorias.limite_mensal', DB::raw('SUM(gastos.valor) AS total'))
             ->orderByDesc('total')
             ->orderBy('categorias.nome')
             ->get()
             ->map(fn (object $linha) => [
                 'id' => (int) $linha->id,
                 'nome' => (string) $linha->nome,
+                'limite' => $linha->limite_mensal === null ? null : (string) $linha->limite_mensal,
                 'total' => (string) $linha->total,
             ])
             ->values()

@@ -27,7 +27,7 @@ test('o resumo abre no mês atual, no fuso do Brasil (CA4.5, RF11)', function ()
             ->where('inicio', '2026-03-01')
             ->where('fim', '2026-03-31')
             ->where('total', '12.34')
-            ->where('categorias', [['id' => $categoria->id, 'nome' => 'Mercado', 'total' => '12.34']]),
+            ->where('categorias', [['id' => $categoria->id, 'nome' => 'Mercado', 'limite' => null, 'total' => '12.34']]),
         );
 
     Carbon::setTestNow();

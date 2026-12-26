@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Limites\AvisosDeLimite;
 use App\Actions\Resumo\ResumoDoMes;
 use App\Http\Requests\Resumo\ResumoRequest;
 use App\Models\User;
@@ -12,9 +13,10 @@ use Inertia\Response;
 class ResumoController extends Controller
 {
     /**
-     * Total do mês e total por categoria (RF11, RF12, HU05).
+     * Total do mês, total por categoria e avisos de limite (RF11, RF12,
+     * RF14, HU05, HU06).
      */
-    public function index(ResumoRequest $request, ResumoDoMes $resumoDoMes): Response
+    public function index(ResumoRequest $request, ResumoDoMes $resumoDoMes, AvisosDeLimite $avisosDeLimite): Response
     {
         /** @var User $user */
         $user = $request->user();
@@ -27,6 +29,15 @@ class ResumoController extends Controller
             'inicio' => $mes->startOfMonth()->toDateString(),
             'fim' => $mes->endOfMonth()->toDateString(),
             ...$resumoDoMes->handle($user, $mes),
+            // Categorias que chegaram a 80% do limite no mês (RF14).
+            'avisos' => array_map(fn (array $aviso) => [
+                'categoria_id' => $aviso['categoria_id'],
+                'nome' => $aviso['nome'],
+                'limite' => $aviso['limite'],
+                'total' => $aviso['total'],
+                'percentual' => $aviso['percentual'],
+                'faixa' => $aviso['faixa']->value,
+            ], $avisosDeLimite->handle($user, $mes)),
         ]);
     }
 }
