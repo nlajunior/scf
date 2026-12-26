@@ -80,6 +80,14 @@ class GerarExportacaoCsv implements ShouldQueue
         Storage::disk('local')->put($caminho, $arquivo);
         fclose($arquivo);
 
+        // A conta pode ter sido excluída enquanto o arquivo era gerado: nesse
+        // caso, o arquivo não pode ficar no disco (RN11).
+        if (! Exportacao::whereKey($exportacao->id)->exists()) {
+            Storage::disk('local')->delete($caminho);
+
+            return;
+        }
+
         $exportacao->update([
             'status' => StatusExportacao::Concluida,
             'caminho' => $caminho,
