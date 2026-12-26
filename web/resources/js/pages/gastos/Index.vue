@@ -6,6 +6,7 @@ import ExcluirGasto from '@/components/gastos/ExcluirGasto.vue';
 import Heading from '@/components/Heading.vue';
 import Paginacao from '@/components/Paginacao.vue';
 import { Button } from '@/components/ui/button';
+import { formatarData, formatarMoeda } from '@/lib/formatacao';
 import type { Gasto, Paginado } from '@/types';
 
 defineProps<{
@@ -51,7 +52,9 @@ defineOptions({
                         {{ gasto.descricao }}
                     </p>
                     <p class="truncate text-sm text-muted-foreground">
-                        <span data-test="data">{{ gasto.data }}</span>
+                        <span data-test="data">{{
+                            formatarData(gasto.data)
+                        }}</span>
                         · {{ gasto.categoria }}
                     </p>
                 </div>
@@ -59,7 +62,7 @@ defineOptions({
                     class="shrink-0 font-medium tabular-nums"
                     data-test="valor"
                 >
-                    {{ gasto.valor }}
+                    {{ formatarMoeda(gasto.valor) }}
                 </span>
                 <div class="flex shrink-0 items-center">
                     <Button

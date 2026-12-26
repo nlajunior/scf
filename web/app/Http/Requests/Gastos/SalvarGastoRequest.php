@@ -24,6 +24,28 @@ class SalvarGastoRequest extends FormRequest
     }
 
     /**
+     * Aceita o valor no formato brasileiro, como "49,90" ou "1.234,56", e o
+     * converte para o formato com ponto antes da validação. Sem vírgula, o
+     * valor segue como veio: "49.90" continua "49.90".
+     */
+    protected function prepareForValidation(): void
+    {
+        $valor = $this->input('valor');
+
+        if (! is_string($valor)) {
+            return;
+        }
+
+        $valor = str_replace(['R$', ' ', "\u{00A0}"], '', $valor);
+
+        if (str_contains($valor, ',')) {
+            $valor = str_replace(['.', ','], ['', '.'], $valor);
+        }
+
+        $this->merge(['valor' => $valor]);
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array

@@ -118,3 +118,30 @@ test('editar o gasto de outro usuário é negado antes da validação (RN05)', f
         ->put("/_teste/gastos/{$gasto->id}", [])
         ->assertForbidden();
 });
+
+test('valores no formato brasileiro: aceitos apenas 0,01 e 99.999.999,99 (T2.2)', function (string $valor, bool $aceito) {
+    $resposta = $this->actingAs($this->user)
+        ->post('/_teste/gastos', dadosValidos(['valor' => $valor]));
+
+    $aceito ? $resposta->assertSessionHasNoErrors() : $resposta->assertSessionHasErrors('valor');
+})->with([
+    'zero' => ['0', false],
+    'negativo' => ['-1', false],
+    'um centavo' => ['0,01', true],
+    'três casas decimais' => ['10,999', false],
+    'máximo' => ['99.999.999,99', true],
+    'acima do máximo' => ['100.000.000,00', false],
+]);
+
+test('o valor com vírgula chega às Actions com ponto', function (string $digitado, string $esperado) {
+    $this->actingAs($this->user)
+        ->post('/_teste/gastos', dadosValidos(['valor' => $digitado]))
+        ->assertSessionHasNoErrors()
+        ->assertJsonPath('valor', $esperado);
+})->with([
+    'vírgula' => ['49,90', '49.90'],
+    'milhar e vírgula' => ['1.234,56', '1234.56'],
+    'com R$ e espaços' => ['R$ 1.234,56', '1234.56'],
+    'uma casa decimal' => ['49,9', '49.9'],
+    'ponto, sem vírgula' => ['49.90', '49.90'],
+]);
