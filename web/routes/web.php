@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\GastoController;
+use App\Http\Controllers\ResumoController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -9,6 +10,7 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 
+    Route::get('resumo', [ResumoController::class, 'index'])->name('resumo.index');
     Route::resource('gastos', GastoController::class)->except('show');
     Route::resource('categorias', CategoriaController::class)->except('show');
 });

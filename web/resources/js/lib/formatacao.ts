@@ -30,3 +30,33 @@ export function formatarData(data: string): string {
 export function valorParaCampo(valor: string): string {
     return valor.replace('.', ',');
 }
+
+const MESES = [
+    'janeiro',
+    'fevereiro',
+    'março',
+    'abril',
+    'maio',
+    'junho',
+    'julho',
+    'agosto',
+    'setembro',
+    'outubro',
+    'novembro',
+    'dezembro',
+];
+
+/** "2026-03" → "março de 2026" */
+export function formatarMes(mes: string): string {
+    const [ano, numero] = mes.split('-');
+
+    return `${MESES[Number(numero) - 1]} de ${ano}`;
+}
+
+/** Soma meses a "aaaa-mm": ("2026-01", -1) → "2025-12" */
+export function somarMeses(mes: string, quantidade: number): string {
+    const [ano, numero] = mes.split('-').map(Number);
+    const indice = ano * 12 + (numero - 1) + quantidade;
+
+    return `${Math.floor(indice / 12)}-${String((indice % 12) + 1).padStart(2, '0')}`;
+}
