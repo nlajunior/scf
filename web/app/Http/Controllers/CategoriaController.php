@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Categorias\AtualizarCategoria;
 use App\Actions\Categorias\CriarCategoria;
 use App\Actions\Categorias\ExcluirCategoria;
+use App\Exceptions\CategoriaComGastosException;
 use App\Http\Requests\Categorias\SalvarCategoriaRequest;
 use App\Models\Categoria;
 use Illuminate\Http\RedirectResponse;
@@ -64,7 +65,16 @@ class CategoriaController extends Controller
     {
         Gate::authorize('delete', $categoria);
 
-        $excluirCategoria->handle($categoria);
+        try {
+            $excluirCategoria->handle($categoria);
+        } catch (CategoriaComGastosException) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => "A categoria {$categoria->nome} tem gastos e não pode ser excluída.",
+            ]);
+
+            return to_route('categorias.index');
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Categoria excluída.']);
 
