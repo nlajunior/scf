@@ -1,17 +1,33 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Pencil, Plus } from '@lucide/vue';
+import { computed } from 'vue';
 import GastoController from '@/actions/App/Http/Controllers/GastoController';
 import ExcluirGasto from '@/components/gastos/ExcluirGasto.vue';
+import FiltrosGastos from '@/components/gastos/FiltrosGastos.vue';
 import Heading from '@/components/Heading.vue';
 import Paginacao from '@/components/Paginacao.vue';
 import { Button } from '@/components/ui/button';
 import { formatarData, formatarMoeda } from '@/lib/formatacao';
-import type { Gasto, Paginado } from '@/types';
+import type {
+    Categoria,
+    FiltrosGastos as Filtros,
+    Gasto,
+    Paginado,
+} from '@/types';
 
-defineProps<{
+const props = defineProps<{
     gastos: Paginado<Gasto>;
+    filtros: Filtros;
+    categorias: Categoria[];
 }>();
+
+const filtrando = computed(
+    () =>
+        props.filtros.inicio !== null ||
+        props.filtros.fim !== null ||
+        props.filtros.categoria_id !== null,
+);
 
 defineOptions({
     layout: {
@@ -36,6 +52,8 @@ defineOptions({
                 </Link>
             </Button>
         </div>
+
+        <FiltrosGastos :filtros="filtros" :categorias="categorias" />
 
         <ul
             v-if="gastos.data.length"
@@ -79,6 +97,14 @@ defineOptions({
                 </div>
             </li>
         </ul>
+
+        <p
+            v-else-if="filtrando"
+            class="text-sm text-muted-foreground"
+            data-test="sem-resultados"
+        >
+            Nenhum gasto encontrado com esses filtros.
+        </p>
 
         <p v-else class="text-sm text-muted-foreground">
             Você ainda não registrou gastos.

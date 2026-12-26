@@ -17,3 +17,12 @@ export type GastoEdicao = {
     data: string;
     categoria_id: number;
 };
+
+/** Filtros da listagem de gastos, como vieram da URL (RF05). */
+export type FiltrosGastos = {
+    /** Data inicial (aaaa-mm-dd), incluída no período. */
+    inicio: string | null;
+    /** Data final (aaaa-mm-dd), incluída no período. */
+    fim: string | null;
+    categoria_id: number | null;
+};
