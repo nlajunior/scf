@@ -4,6 +4,7 @@ import { Pencil, Plus } from '@lucide/vue';
 import { computed } from 'vue';
 import GastoController from '@/actions/App/Http/Controllers/GastoController';
 import ExcluirGasto from '@/components/gastos/ExcluirGasto.vue';
+import ExportarGastos from '@/components/gastos/ExportarGastos.vue';
 import FiltrosGastos from '@/components/gastos/FiltrosGastos.vue';
 import Heading from '@/components/Heading.vue';
 import Paginacao from '@/components/Paginacao.vue';
@@ -45,12 +46,15 @@ defineOptions({
                 title="Gastos"
                 description="Seus gastos, do mais recente ao mais antigo"
             />
-            <Button as-child>
-                <Link :href="GastoController.create()">
-                    <Plus />
-                    Novo gasto
-                </Link>
-            </Button>
+            <div class="flex flex-wrap gap-2">
+                <ExportarGastos v-if="gastos.data.length" :filtros="filtros" />
+                <Button as-child>
+                    <Link :href="GastoController.create()">
+                        <Plus />
+                        Novo gasto
+                    </Link>
+                </Button>
+            </div>
         </div>
 
         <FiltrosGastos :filtros="filtros" :categorias="categorias" />
