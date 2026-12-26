@@ -57,6 +57,17 @@ class SalvarCategoriaRequest extends FormRequest
         ];
     }
 
+    /**
+     * Dados validados, no formato que as Actions de categoria recebem.
+     *
+     * @return array{nome: string}
+     */
+    public function dados(): array
+    {
+        /** @var array{nome: string} */
+        return $this->validated();
+    }
+
     private function categoria(): ?Categoria
     {
         $categoria = $this->route('categoria');
