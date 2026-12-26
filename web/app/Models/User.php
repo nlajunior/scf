@@ -23,6 +23,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
+ * @property string|null $avatar
  * @property string $password
  * @property string|null $remember_token
  * @property Carbon|null $created_at
@@ -50,11 +51,6 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Envia o link de recuperação pela fila, em português (RF10).
-     *
-     * @param  string  $token
-     */
-    /**
      * Link de verificação em português, pela fila de e-mails (RF18).
      */
     public function sendEmailVerificationNotification(): void
@@ -62,9 +58,27 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->notify(new VerificarEmail);
     }
 
+    /**
+     * Envia o link de recuperação pela fila, em português (RF10).
+     *
+     * @param  string  $token
+     */
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
         $this->notify(new RedefinirSenha($token));
+    }
+
+    /**
+     * Endereço da foto de perfil, ou nulo sem foto. O nome do arquivo vai
+     * como versão: muda a cada troca, e o navegador busca a foto nova.
+     */
+    public function urlDoAvatar(): ?string
+    {
+        if ($this->avatar === null) {
+            return null;
+        }
+
+        return route('avatar.show', ['v' => pathinfo($this->avatar, PATHINFO_FILENAME)], absolute: false);
     }
 
     /**

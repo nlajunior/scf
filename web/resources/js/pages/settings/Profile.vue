@@ -3,6 +3,7 @@ import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
+import FotoDePerfil from '@/components/perfil/FotoDePerfil.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ defineOptions({
 
 defineProps<{
     status?: string;
+    avatar: string | null;
 }>();
 
 const page = usePage();
@@ -39,8 +41,10 @@ const user = computed(() => page.props.auth.user);
         <Heading
             variant="small"
             title="Perfil"
-            description="Atualize seu nome e seu e-mail"
+            description="Atualize sua foto, seu nome e seu e-mail"
         />
+
+        <FotoDePerfil :nome="user.name" :avatar="avatar" />
 
         <Form
             v-bind="ProfileController.update.form()"
