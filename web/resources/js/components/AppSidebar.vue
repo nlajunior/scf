@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid, Tags } from '@lucide/vue';
+import { BookOpen, FolderGit2, LayoutGrid, Receipt, Tags } from '@lucide/vue';
 import CategoriaController from '@/actions/App/Http/Controllers/CategoriaController';
+import GastoController from '@/actions/App/Http/Controllers/GastoController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -23,6 +24,11 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Gastos',
+        href: GastoController.index(),
+        icon: Receipt,
     },
     {
         title: 'Categorias',

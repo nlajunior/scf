@@ -1,0 +1,86 @@
+<script setup lang="ts">
+import { Head, Link } from '@inertiajs/vue3';
+import { Pencil, Plus } from '@lucide/vue';
+import GastoController from '@/actions/App/Http/Controllers/GastoController';
+import ExcluirGasto from '@/components/gastos/ExcluirGasto.vue';
+import Heading from '@/components/Heading.vue';
+import Paginacao from '@/components/Paginacao.vue';
+import { Button } from '@/components/ui/button';
+import type { Gasto, Paginado } from '@/types';
+
+defineProps<{
+    gastos: Paginado<Gasto>;
+}>();
+
+defineOptions({
+    layout: {
+        breadcrumbs: [{ title: 'Gastos', href: GastoController.index() }],
+    },
+});
+</script>
+
+<template>
+    <Head title="Gastos" />
+
+    <div class="flex flex-col gap-6 p-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <Heading
+                title="Gastos"
+                description="Seus gastos, do mais recente ao mais antigo"
+            />
+            <Button as-child>
+                <Link :href="GastoController.create()">
+                    <Plus />
+                    Novo gasto
+                </Link>
+            </Button>
+        </div>
+
+        <ul
+            v-if="gastos.data.length"
+            class="divide-y rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
+            data-test="lista-gastos"
+        >
+            <li
+                v-for="gasto in gastos.data"
+                :key="gasto.id"
+                class="flex items-center gap-2 py-2 pr-2 pl-4"
+            >
+                <div class="min-w-0 flex-1">
+                    <p class="truncate font-medium" data-test="descricao">
+                        {{ gasto.descricao }}
+                    </p>
+                    <p class="truncate text-sm text-muted-foreground">
+                        <span data-test="data">{{ gasto.data }}</span>
+                        · {{ gasto.categoria }}
+                    </p>
+                </div>
+                <span
+                    class="shrink-0 font-medium tabular-nums"
+                    data-test="valor"
+                >
+                    {{ gasto.valor }}
+                </span>
+                <div class="flex shrink-0 items-center">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        as-child
+                        :aria-label="`Editar ${gasto.descricao}`"
+                    >
+                        <Link :href="GastoController.edit(gasto.id)">
+                            <Pencil />
+                        </Link>
+                    </Button>
+                    <ExcluirGasto :gasto="gasto" />
+                </div>
+            </li>
+        </ul>
+
+        <p v-else class="text-sm text-muted-foreground">
+            Você ainda não registrou gastos.
+        </p>
+
+        <Paginacao :pagina="gastos" />
+    </div>
+</template>
