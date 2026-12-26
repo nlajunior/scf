@@ -14,5 +14,7 @@
     "The :attribute must be at least :length characters and contain at least one uppercase character.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula.",
     "The :attribute must be at least :length characters and contain at least one uppercase character and one number.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula e um número.",
     "The :attribute must be at least :length characters and contain at least one uppercase character and one special character.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula e um caractere especial.",
-    "The :attribute must be at least :length characters and contain at least one uppercase character, one number, and one special character.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula, um número e um caractere especial."
+    "The :attribute must be at least :length characters and contain at least one uppercase character, one number, and one special character.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula, um número e um caractere especial.",
+    "The provided two factor authentication code was invalid.": "O código informado é inválido.",
+    "The provided two factor recovery code was invalid.": "O código de recuperação informado é inválido."
 }

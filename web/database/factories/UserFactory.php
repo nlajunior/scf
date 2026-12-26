@@ -34,6 +34,18 @@ class UserFactory extends Factory
     }
 
     /**
+     * Conta com os dois fatores ativos e um código de recuperação.
+     */
+    public function withTwoFactor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'two_factor_secret' => encrypt('secret'),
+            'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
+    /**
      * Conta que ainda não confirmou o e-mail.
      */
     public function unverified(): static
