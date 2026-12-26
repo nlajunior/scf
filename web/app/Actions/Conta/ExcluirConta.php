@@ -4,6 +4,7 @@ namespace App\Actions\Conta;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Apaga a conta e todos os dados do usuário (RN11), na mesma transação.
@@ -14,10 +15,17 @@ class ExcluirConta
 {
     public function handle(User $user): void
     {
-        DB::transaction(function () use ($user) {
+        $pastaDasExportacoes = "exportacoes/{$user->id}";
+
+        DB::transaction(function () use ($user, $pastaDasExportacoes) {
+            $user->exportacoes()->delete();
             $user->gastos()->delete();
             $user->categorias()->delete();
             $user->delete();
+
+            // Os arquivos só saem depois do commit: se a transação falhar, a
+            // conta continua com os arquivos dela.
+            DB::afterCommit(fn () => Storage::disk('local')->deleteDirectory($pastaDasExportacoes));
         });
     }
 }
