@@ -2,12 +2,14 @@
 # plugin do Wayfinder executa `php artisan` durante o desenvolvimento (ADR 7).
 FROM php:8.5-fpm AS app
 
-# Extensões: pdo_mysql (MySQL), pcntl (Horizon, Fase 3), bcmath (dinheiro),
-# intl (formatação) e zip (Composer).
+# Extensões: pdo_mysql (MySQL), pcntl (Horizon), bcmath (dinheiro),
+# intl (formatação), zip (Composer) e redis (filas, pelo cliente phpredis).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip libicu-dev libzip-dev \
     && docker-php-ext-install pdo_mysql pcntl bcmath intl zip \
-    && rm -rf /var/lib/apt/lists/*
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && rm -rf /tmp/pear /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

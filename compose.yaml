@@ -1,5 +1,5 @@
-# Ambiente de desenvolvimento. Os serviços redis, horizon e scheduler entram
-# na Fase 3 (ADR 3.2). As credenciais abaixo valem apenas para desenvolvimento.
+# Ambiente de desenvolvimento (ADR 3.2). As credenciais abaixo valem apenas
+# para desenvolvimento.
 
 x-php: &php
   build:
@@ -28,6 +28,8 @@ services:
     <<: *php
     depends_on:
       mysql:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   vite:
@@ -65,6 +67,30 @@ services:
       timeout: 5s
       retries: 20
 
+  # Executa as tarefas agendadas (routes/console.php), como o horizon:snapshot.
+  scheduler:
+    <<: *php
+    command: ["php", "artisan", "schedule:work"]
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Armazena as filas. O volume e o AOF guardam os jobs pendentes quando o
+  # contêiner reinicia.
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   mailpit:
     image: axllent/mailpit:v1.29
     ports:
@@ -72,3 +98,4 @@ services:
 
 volumes:
   mysql-data:
+  redis-data:

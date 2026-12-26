@@ -60,7 +60,7 @@ Não é preciso ter PHP, Composer nem Node instalados: tudo roda nos contêinere
 
 Se alguma porta já estiver em uso, mude-a no `.env` da raiz com `APP_PORT`, `MAILPIT_UI_PORT`, `FORWARD_DB_PORT` ou `VITE_PORT`.
 
-O serviço `vite` recompila o front a cada alteração e atualiza a página no navegador.
+O serviço `vite` recompila o front a cada alteração e atualiza a página no navegador. O `redis` guarda as filas e não fica exposto fora do Docker. O `scheduler` executa as tarefas agendadas em `routes/console.php`.
 
 ## Comandos do dia a dia
 
