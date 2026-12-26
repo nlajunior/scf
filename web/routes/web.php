@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportacaoController;
 use App\Http\Controllers\GastoController;
 use App\Http\Controllers\ResumoController;
@@ -14,7 +15,7 @@ Route::redirect('/', '/login')->name('home');
 // (routes/settings.php) ficam só com auth, para que um usuário com o e-mail
 // errado consiga corrigi-lo ou excluir a conta (D11).
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('resumo', [ResumoController::class, 'index'])->name('resumo.index');
     Route::resource('gastos', GastoController::class)->except('show');
