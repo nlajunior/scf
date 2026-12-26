@@ -85,6 +85,13 @@ O `horizon` carrega o código e o `.env` ao iniciar. Depois de mudar um job, uma
 - **Dois fatores:** opcionais, ativados em Configurações > Segurança com um aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 2FAS). A tela pede a senha antes de abrir. Depois de ativos, o login pede o código do aplicativo ou um dos 8 códigos de recuperação, que valem uma vez cada.
 - **`APP_KEY`:** o segredo dos dois fatores é gravado criptografado com ela. Trocar a chave invalida os dois fatores de todas as contas.
 
+## Painel e foto de perfil
+
+- **Painel:** depois do login aparece o total do mês, um gráfico de barras com os gastos de cada dia e os 10 últimos gastos. Os filtros de mês e de categoria ficam na URL (`/dashboard?mes=2026-11&categoria=3`). "Ver todos" abre a lista de gastos com o mesmo período e a mesma categoria. Tocar numa barra mostra o valor do dia, e uma tabela oculta descreve o gráfico para leitores de tela.
+- **Foto de perfil:** enviada em Configurações > Perfil. Aceita JPG, PNG ou WebP de até 2 MB e de 100 a 5.000 px. A foto é girada conforme a EXIF, recortada no centro e gravada em WebP de 256 × 256 px, sem os metadados da original. Ela aparece no cabeçalho e no menu do usuário; sem foto, aparecem as iniciais.
+- **Onde as fotos ficam:** em `web/storage/app/private/avatars/{id do usuário}`, fora da pasta pública. Só o próprio usuário, logado, abre a foto, pela rota `/settings/profile/avatar`. Inclua `web/storage/app/private` no backup: lá também ficam as exportações.
+- **Extensões do PHP:** a foto precisa do `gd` (com JPEG, PNG e WebP) e do `exif`, instalados pela imagem do Docker e pela CI.
+
 ## Comandos do dia a dia
 
 ```bash
@@ -130,6 +137,13 @@ Se essa conta tiver dois fatores ativos, use outra conta para medir. Os dois fat
 
 ```bash
 docker compose exec -T mysql mysql -uroot -psecret < docker/mysql/init.sql
+```
+
+**Erro `GD PHP extension must be installed` ou `exif_read_data` indefinida.** A imagem do Docker foi criada antes da Fase 7. Reconstrua-a e recrie os contêineres:
+
+```bash
+docker compose build app vite
+docker compose up -d
 ```
 
 **Quero começar com o banco vazio.** `docker compose down -v` apaga o volume do MySQL. Depois, repita o passo 5 da instalação.
