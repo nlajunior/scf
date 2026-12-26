@@ -67,4 +67,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Gasto::class);
     }
+
+    /**
+     * @return HasMany<Exportacao, $this>
+     */
+    public function exportacoes(): HasMany
+    {
+        return $this->hasMany(Exportacao::class);
+    }
 }
