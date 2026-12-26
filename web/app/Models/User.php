@@ -48,4 +48,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Categoria::class);
     }
+
+    /**
+     * @return HasMany<Gasto, $this>
+     */
+    public function gastos(): HasMany
+    {
+        return $this->hasMany(Gasto::class);
+    }
 }
