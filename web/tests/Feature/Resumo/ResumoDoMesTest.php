@@ -68,8 +68,8 @@ test('lista as categorias com gasto no mês, da maior para a menor', function ()
     Categoria::factory()->for($this->user)->create(['nome' => 'Sem gastos']);
 
     expect(resumoDe($this->user, '2026-02')['categorias'])->toBe([
-        ['id' => $this->lazer->id, 'nome' => 'Lazer', 'total' => '50.00'],
-        ['id' => $this->mercado->id, 'nome' => 'Mercado', 'total' => '10.00'],
+        ['id' => $this->lazer->id, 'nome' => 'Lazer', 'limite' => null, 'total' => '50.00'],
+        ['id' => $this->mercado->id, 'nome' => 'Mercado', 'limite' => null, 'total' => '10.00'],
     ]);
 });
 

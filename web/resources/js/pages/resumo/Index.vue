@@ -1,17 +1,39 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight } from '@lucide/vue';
+import {
+    CircleAlert,
+    ChevronLeft,
+    ChevronRight,
+    TriangleAlert,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import GastoController from '@/actions/App/Http/Controllers/GastoController';
 import ResumoController from '@/actions/App/Http/Controllers/ResumoController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatarMes, formatarMoeda, somarMeses } from '@/lib/formatacao';
 
-type TotalCategoria = { id: number; nome: string; total: string };
+type TotalCategoria = {
+    id: number;
+    nome: string;
+    /** Limite mensal, ou nulo quando a categoria não tem limite. */
+    limite: string | null;
+    total: string;
+};
+
+type AvisoLimite = {
+    categoria_id: number;
+    nome: string;
+    limite: string;
+    total: string;
+    percentual: number;
+    /** De 80% a 100% do limite: proximo; acima: ultrapassado (D07). */
+    faixa: 'proximo' | 'ultrapassado';
+};
 
 const props = defineProps<{
     /** Mês do resumo, "aaaa-mm". */
@@ -22,7 +44,11 @@ const props = defineProps<{
     /** Texto decimal, como "1234.50" (RNF08). */
     total: string;
     categorias: TotalCategoria[];
+    avisos: AvisoLimite[];
 }>();
+
+const avisoDa = (categoria: TotalCategoria) =>
+    props.avisos.find((aviso) => aviso.categoria_id === categoria.id);
 
 defineOptions({
     layout: {
@@ -126,6 +152,32 @@ function irPara(mes: string) {
             </p>
         </section>
 
+        <div v-if="avisos.length" class="grid gap-2" data-test="avisos-limite">
+            <Alert
+                v-for="aviso in avisos"
+                :key="aviso.categoria_id"
+                :variant="
+                    aviso.faixa === 'ultrapassado' ? 'destructive' : 'default'
+                "
+                :data-faixa="aviso.faixa"
+            >
+                <TriangleAlert v-if="aviso.faixa === 'ultrapassado'" />
+                <CircleAlert v-else />
+                <AlertTitle>
+                    {{
+                        aviso.faixa === 'ultrapassado'
+                            ? `Limite de ${aviso.nome} ultrapassado`
+                            : `${aviso.nome} perto do limite`
+                    }}
+                </AlertTitle>
+                <AlertDescription>
+                    {{ formatarMoeda(aviso.total) }} de
+                    {{ formatarMoeda(aviso.limite) }} ({{ aviso.percentual }}%
+                    do limite).
+                </AlertDescription>
+            </Alert>
+        </div>
+
         <section v-if="categorias.length" aria-labelledby="titulo-categorias">
             <h2 id="titulo-categorias" class="mb-2 font-medium">
                 Por categoria
@@ -162,6 +214,20 @@ function irPara(mes: string) {
                             {{ formatarMoeda(categoria.total) }}
                         </span>
                     </div>
+                    <p
+                        v-if="categoria.limite"
+                        class="mt-1 text-sm"
+                        :class="
+                            avisoDa(categoria)?.faixa === 'ultrapassado'
+                                ? 'text-destructive'
+                                : avisoDa(categoria)
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : 'text-muted-foreground'
+                        "
+                        data-test="limite-categoria"
+                    >
+                        Limite de {{ formatarMoeda(categoria.limite) }}
+                    </p>
                     <div
                         class="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
                         aria-hidden="true"
