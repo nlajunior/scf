@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ExportacaoController;
 use App\Http\Controllers\GastoController;
 use App\Http\Controllers\ResumoController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('resumo', [ResumoController::class, 'index'])->name('resumo.index');
     Route::resource('gastos', GastoController::class)->except('show');
+    Route::post('exportacoes', [ExportacaoController::class, 'store'])->name('exportacoes.store');
     Route::resource('categorias', CategoriaController::class)->except('show');
 });
 
