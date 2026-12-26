@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Notifications;
+
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+
+/**
+ * E-mail de recuperação de senha (RF10), enviado pela fila (ADR 3.3): a
+ * tela responde sem esperar o servidor de e-mail, e o envio acontece mesmo
+ * que o Horizon esteja parado no momento do pedido.
+ */
+class RedefinirSenha extends ResetPassword implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(#[\SensitiveParameter] string $token)
+    {
+        parent::__construct($token);
+
+        // Só entra na fila depois do commit, se houver uma transação aberta.
+        $this->afterCommit();
+    }
+
+    /**
+     * @param  string  $url
+     */
+    protected function buildMailMessage($url): MailMessage
+    {
+        $minutos = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
+
+        return (new MailMessage)
+            ->subject('Redefinição de senha')
+            ->line('Você está recebendo este e-mail porque recebemos um pedido para redefinir a senha da sua conta.')
+            ->action('Redefinir senha', $url)
+            ->line("Este link expira em {$minutos} minutos.")
+            ->line('Se você não pediu a redefinição, nenhuma ação é necessária.');
+    }
+}
