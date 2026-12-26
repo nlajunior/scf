@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Tarefas executadas pelo serviço scheduler (php artisan schedule:work).
+
+// Grava as métricas de filas e jobs exibidas no painel do Horizon.
+Schedule::command('horizon:snapshot')->everyFiveMinutes();
