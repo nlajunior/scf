@@ -26,3 +26,20 @@ export type FiltrosGastos = {
     fim: string | null;
     categoria_id: number | null;
 };
+
+/** Exportação como aparece na tela de exportações (RF17). */
+export type Exportacao = {
+    id: number;
+    status: 'processando' | 'concluida' | 'falha' | 'expirada';
+    rotulo: string;
+    /** "aaaa-mm-dd hh:mm", no fuso da aplicação. */
+    pedida_em: string;
+    expira_em: string | null;
+    linhas: number | null;
+    disponivel: boolean;
+    filtros: {
+        inicio: string | null;
+        fim: string | null;
+        categoria: string | null;
+    };
+};

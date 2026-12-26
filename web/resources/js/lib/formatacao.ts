@@ -60,3 +60,10 @@ export function somarMeses(mes: string, quantidade: number): string {
 
     return `${Math.floor(indice / 12)}-${String((indice % 12) + 1).padStart(2, '0')}`;
 }
+
+/** "2026-03-10 09:05" → "10/03/2026 às 09:05" */
+export function formatarDataHora(dataHora: string): string {
+    const [data, hora] = dataHora.split(' ');
+
+    return `${formatarData(data)} às ${hora}`;
+}

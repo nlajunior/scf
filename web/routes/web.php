@@ -13,7 +13,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('resumo', [ResumoController::class, 'index'])->name('resumo.index');
     Route::resource('gastos', GastoController::class)->except('show');
+    Route::get('exportacoes', [ExportacaoController::class, 'index'])->name('exportacoes.index');
     Route::post('exportacoes', [ExportacaoController::class, 'store'])->name('exportacoes.store');
+    Route::get('exportacoes/{exportacao}/download', [ExportacaoController::class, 'download'])->name('exportacoes.download');
     Route::resource('categorias', CategoriaController::class)->except('show');
 });
 

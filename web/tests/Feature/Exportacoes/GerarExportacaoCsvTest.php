@@ -46,9 +46,8 @@ beforeEach(function () {
 // T5.6
 test('solicitar a exportação grava o pedido e envia o job com os filtros', function () {
     $this->actingAs($this->user)
-        ->from(route('gastos.index'))
         ->post(route('exportacoes.store'), ['inicio' => '2026-03-01', 'fim' => '2026-03-31', 'categoria' => $this->lazer->id])
-        ->assertRedirect(route('gastos.index'))
+        ->assertRedirect(route('exportacoes.index'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Exportação solicitada. O arquivo fica pronto em instantes.']);
 
     $exportacao = $this->user->exportacoes()->sole();
