@@ -163,15 +163,8 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
-        Features::emailVerification(),
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-            // 'window' => 0
-        ]),
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]),
+        // Verificação de e-mail, 2FA e passkeys ficam desativados: não
+        // fazem parte dos requisitos (decisão D03 do plano).
     ],
 
 ];
