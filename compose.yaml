@@ -40,7 +40,10 @@ services:
         UID: ${UID:-1000}
         GID: ${GID:-1000}
     image: scf-vite:dev
-    command: ["npm", "run", "dev"]
+    # O --host repete o server.host do vite.config.ts: sem ele, quando o Vite
+    # reinicia sozinho (ao mudar o vite.config.ts ou o tsconfig.json), passa a
+    # escutar só dentro do contêiner.
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
     ports:
       - "127.0.0.1:${VITE_PORT:-5173}:5173"
 
