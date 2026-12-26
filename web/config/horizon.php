@@ -87,6 +87,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Acesso ao painel fora do ambiente local
+    |--------------------------------------------------------------------------
+    |
+    | E-mails, separados por vírgula em HORIZON_EMAILS, das pessoas que podem
+    | abrir o painel em produção (ADR 5). No ambiente local o painel é livre.
+    |
+    */
+
+    'emails_autorizados' => array_values(array_filter(array_map(
+        fn (string $email): string => mb_strtolower(trim($email)),
+        explode(',', (string) env('HORIZON_EMAILS', '')),
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
     | Queue Wait Time Thresholds
     |--------------------------------------------------------------------------
     |

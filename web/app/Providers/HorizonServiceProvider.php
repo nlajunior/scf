@@ -2,35 +2,24 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
-use Laravel\Horizon\Horizon;
 use Laravel\Horizon\HorizonApplicationServiceProvider;
 
 class HorizonServiceProvider extends HorizonApplicationServiceProvider
 {
     /**
-     * Bootstrap any application services.
-     */
-    public function boot(): void
-    {
-        parent::boot();
-
-        // Horizon::routeSmsNotificationsTo('15556667777');
-        // Horizon::routeMailNotificationsTo('example@example.com');
-        // Horizon::routeSlackNotificationsTo('slack-webhook-url', '#channel');
-    }
-
-    /**
-     * Register the Horizon gate.
-     *
-     * This gate determines who can access Horizon in non-local environments.
+     * Quem abre o painel do Horizon fora do ambiente local (ADR 5): somente
+     * pessoas logadas com um e-mail listado em HORIZON_EMAILS. Visitantes
+     * e os demais usuários recebem 403.
      */
     protected function gate(): void
     {
-        Gate::define('viewHorizon', function ($user = null) {
-            return in_array(optional($user)->email, [
-                //
-            ]);
+        Gate::define('viewHorizon', function (User $user): bool {
+            /** @var list<string> $autorizados */
+            $autorizados = config('horizon.emails_autorizados', []);
+
+            return in_array(mb_strtolower($user->email), $autorizados, true);
         });
     }
 }

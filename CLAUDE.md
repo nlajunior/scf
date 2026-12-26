@@ -63,7 +63,7 @@ Documentação, nomes de domínio (`Gasto`, `Categoria`, `Exportacao`, `CriarGas
 - `gastos.categoria_id` é obrigatório, e a chave estrangeira impede excluir uma categoria com gastos (RN07). A combinação `categorias(user_id, nome)` é única, sem diferenciar maiúsculas de minúsculas (RN06).
 - A exclusão de conta (RN11) apaga, na mesma transação e nesta ordem, exportações, gastos, categorias e usuário. Os arquivos CSV são removidos após o commit. Amplie essa Action a cada fase que criar novos dados do usuário.
 - Jobs são idempotentes e enviados somente após o commit da transação. Exportação CSV: job na fila, armazenamento privado, tela de status, link válido por 24 h e limpeza agendada pelo `scheduler`. Células iniciadas por `=` são tratadas como texto.
-- O painel do Horizon tem acesso restrito fora do ambiente local. Faça `php artisan horizon:terminate` a cada deploy.
+- O painel do Horizon tem acesso restrito fora do ambiente local, aos e-mails de `HORIZON_EMAILS` (gate `viewHorizon` no `HorizonServiceProvider`). Faça `php artisan horizon:terminate` a cada deploy.
 - O contêiner `vite` precisa de uma imagem com Node e PHP, caso o starter kit use Wayfinder.
 - Recursos do starter kit fora dos requisitos (verificação de e-mail, 2FA) devem ser desativados.
 
