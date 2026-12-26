@@ -113,6 +113,17 @@ docker compose exec app php artisan db:seed --class=DesempenhoSeeder
 
 Cria o usuário `desempenho@example.test` (senha `password`, e-mail já confirmado) com 10.000 gastos espalhados pelos últimos três anos, para medir a listagem (RNF07). Rodar de novo recria os gastos desse usuário. O seeder não roda em produção.
 
+O painel e a listagem usam o índice `gastos(user_id, data)`. Medição de dezembro de 2026, no ambiente Docker local, com 10.000 gastos (mediana de 5 carregamentos):
+
+| Cenário | Resposta do servidor | Página completa | Troca de categoria |
+| --- | --- | --- | --- |
+| Gastos espalhados em três anos (224 no mês) | 60 ms | 175 ms | 70 ms |
+| Todos os 10.000 no mês atual (pior caso) | 71 ms | 172 ms | 64 ms |
+
+O limite do RNF07 é 2 segundos.
+
+Se essa conta tiver dois fatores ativos, use outra conta para medir. Os dois fatores ficam ativos mesmo quando o seeder roda de novo.
+
 ## Problemas comuns
 
 **Os testes dizem que o banco `scf_testing` não existe.** O MySQL só cria esse banco quando o volume é criado pela primeira vez. Para criá-lo sem perder dados:
