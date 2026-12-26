@@ -163,8 +163,9 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
-        // Verificação de e-mail, 2FA e passkeys ficam desativados: não
-        // fazem parte dos requisitos (decisão D03 do plano).
+        // Verificação de e-mail (RF18): pedido do cliente após a Fase 5
+        // (ADR 0002). As passkeys continuam fora (D03).
+        Features::emailVerification(),
     ],
 
 ];

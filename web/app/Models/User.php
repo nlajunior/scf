@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Notifications\RedefinirSenha;
+use App\Notifications\VerificarEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +26,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -47,6 +49,14 @@ class User extends Authenticatable
      *
      * @param  string  $token
      */
+    /**
+     * Link de verificação em português, pela fila de e-mails (RF18).
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerificarEmail);
+    }
+
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
         $this->notify(new RedefinirSenha($token));
