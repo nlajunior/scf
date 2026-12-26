@@ -35,8 +35,10 @@ A CI (`.github/workflows/tests.yml`) roda `composer ci:check`: `vp check`, `vue-
 - Os testes existentes do starter kit são classes PHPUnit (`test_*`), que o Pest executa normalmente.
 - O front importa rotas e controllers gerados pelo Wayfinder (`resources/js/routes`, `resources/js/actions`, fora do Git). Remover uma rota quebra os imports no front: rode `npm run types:check`.
 - O starter kit foi enxugado (D03): verificação de e-mail, 2FA e passkeys foram removidos. Não reative `Features::*` no `config/fortify.php` sem uma decisão.
-- O `horizon` carrega o código ao iniciar: depois de mudar um job ou uma notificação, rode `docker compose restart horizon`.
+- O `horizon` carrega o código e o `.env` ao iniciar: depois de mudar um job, uma notificação, uma tradução ou o `.env`, rode `docker compose restart horizon`.
 - No host, o PHPStan estoura o limite padrão de 128 MB de memória: rode no contêiner ou com `--memory-limit=1G`.
+
+O idioma da aplicação é `pt_BR`: as mensagens padrão de validação, autenticação e e-mails ficam em `web/lang/pt_BR` e `web/lang/pt_BR.json`.
 
 Documentação, nomes de domínio (`Gasto`, `Categoria`, `Exportacao`, `CriarGasto`) e mensagens ao usuário são em português.
 

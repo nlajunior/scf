@@ -1,0 +1,18 @@
+{
+    "All rights reserved.": "Todos os direitos reservados.",
+    "Hello!": "Olá!",
+    "Regards,": "Atenciosamente,",
+    "Whoops!": "Ops!",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Se o botão \":actionText\" não funcionar, copie e cole o endereço abaixo\nno seu navegador:",
+    "Password updated.": "Senha atualizada.",
+    "Profile updated.": "Perfil atualizado.",
+    "The provided password was incorrect.": "A senha informada está incorreta.",
+    "The :attribute must be at least :length characters.": "O campo :attribute deve ter pelo menos :length caracteres.",
+    "The :attribute must be at least :length characters and contain at least one number.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos um número.",
+    "The :attribute must be at least :length characters and contain at least one special character.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos um caractere especial.",
+    "The :attribute must be at least :length characters and contain at least one special character and one number.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos um caractere especial e um número.",
+    "The :attribute must be at least :length characters and contain at least one uppercase character.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula.",
+    "The :attribute must be at least :length characters and contain at least one uppercase character and one number.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula e um número.",
+    "The :attribute must be at least :length characters and contain at least one uppercase character and one special character.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula e um caractere especial.",
+    "The :attribute must be at least :length characters and contain at least one uppercase character, one number, and one special character.": "O campo :attribute deve ter pelo menos :length caracteres e conter pelo menos uma letra maiúscula, um número e um caractere especial."
+}
