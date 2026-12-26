@@ -87,6 +87,14 @@ Os testes usam o banco `scf_testing`, separado do banco de desenvolvimento, e se
 
 O GitHub Actions roda formatação, lint, tipos, Pint, PHPStan e testes em cada pull request.
 
+### Dados para testar o desempenho
+
+```bash
+docker compose exec app php artisan db:seed --class=DesempenhoSeeder
+```
+
+Cria o usuário `desempenho@example.test` (senha `password`) com 10.000 gastos espalhados pelos últimos três anos, para medir a listagem (RNF07). Rodar de novo recria os gastos desse usuário. O seeder não roda em produção.
+
 ## Problemas comuns
 
 **Os testes dizem que o banco `scf_testing` não existe.** O MySQL só cria esse banco quando o volume é criado pela primeira vez. Para criá-lo sem perder dados:
