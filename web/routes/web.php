@@ -10,7 +10,10 @@ use Illuminate\Support\Facades\Route;
 // autenticado que chega ao login é levado ao painel pelo middleware guest.
 Route::redirect('/', '/login')->name('home');
 
-Route::middleware(['auth'])->group(function () {
+// Rotas do domínio: exigem o e-mail confirmado (RN13). As configurações
+// (routes/settings.php) ficam só com auth, para que um usuário com o e-mail
+// errado consiga corrigi-lo ou excluir a conta (D11).
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 
     Route::get('resumo', [ResumoController::class, 'index'])->name('resumo.index');

@@ -42,6 +42,11 @@ class DesempenhoSeeder extends Seeder
                 ['name' => 'Teste de desempenho', 'password' => 'password'],
             );
 
+            // A conta precisa do e-mail confirmado para abrir a listagem (RN13).
+            if (! $user->hasVerifiedEmail()) {
+                $user->markEmailAsVerified();
+            }
+
             if (! $user->categorias()->exists()) {
                 $criarCategoriasIniciais->handle($user);
             }
