@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid, Receipt, Tags } from '@lucide/vue';
+import {
+    BookOpen,
+    ChartPie,
+    FolderGit2,
+    LayoutGrid,
+    Receipt,
+    Tags,
+} from '@lucide/vue';
 import CategoriaController from '@/actions/App/Http/Controllers/CategoriaController';
 import GastoController from '@/actions/App/Http/Controllers/GastoController';
+import ResumoController from '@/actions/App/Http/Controllers/ResumoController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -29,6 +37,11 @@ const mainNavItems: NavItem[] = [
         title: 'Gastos',
         href: GastoController.index(),
         icon: Receipt,
+    },
+    {
+        title: 'Resumo',
+        href: ResumoController.index(),
+        icon: ChartPie,
     },
     {
         title: 'Categorias',
