@@ -39,12 +39,28 @@ test('no ambiente local o painel é livre', function () {
 });
 
 test('o e-mail autorizado é lido de HORIZON_EMAILS', function () {
-    putenv('HORIZON_EMAILS= Admin@Example.com , ,ops@example.com');
+    // O Laravel lê $_SERVER e $_ENV antes do getenv(): o .env, mesmo com a
+    // variável vazia, teria prioridade sobre um putenv() sozinho.
+    $anteriores = [$_SERVER['HORIZON_EMAILS'] ?? null, $_ENV['HORIZON_EMAILS'] ?? null, getenv('HORIZON_EMAILS')];
+    $valor = ' Admin@Example.com , ,ops@example.com';
+    $_SERVER['HORIZON_EMAILS'] = $_ENV['HORIZON_EMAILS'] = $valor;
+    putenv("HORIZON_EMAILS={$valor}");
 
     try {
         $config = require config_path('horizon.php');
     } finally {
-        putenv('HORIZON_EMAILS');
+        [$servidor, $ambiente, $processo] = $anteriores;
+        if ($servidor === null) {
+            unset($_SERVER['HORIZON_EMAILS']);
+        } else {
+            $_SERVER['HORIZON_EMAILS'] = $servidor;
+        }
+        if ($ambiente === null) {
+            unset($_ENV['HORIZON_EMAILS']);
+        } else {
+            $_ENV['HORIZON_EMAILS'] = $ambiente;
+        }
+        putenv($processo === false ? 'HORIZON_EMAILS' : "HORIZON_EMAILS={$processo}");
     }
 
     expect($config['emails_autorizados'])->toBe(['admin@example.com', 'ops@example.com']);
