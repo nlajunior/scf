@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Actions\Gastos\AtualizarGasto;
 use App\Actions\Gastos\CriarGasto;
 use App\Actions\Gastos\ExcluirGasto;
+use App\Actions\Gastos\FiltrarGastos;
+use App\Http\Requests\Gastos\FiltrarGastosRequest;
 use App\Http\Requests\Gastos\SalvarGastoRequest;
 use App\Models\Gasto;
 use App\Models\User;
@@ -17,16 +19,16 @@ use Inertia\Response;
 class GastoController extends Controller
 {
     /**
-     * Lista os gastos do mais recente para o mais antigo, 15 por página (RF02).
+     * Lista os gastos do mais recente para o mais antigo, 15 por página
+     * (RF02), com os filtros por período e categoria (RF05). Os filtros
+     * ficam na URL e passam para os links da paginação.
      */
-    public function index(Request $request): Response
+    public function index(FiltrarGastosRequest $request, FiltrarGastos $filtrarGastos): Response
     {
-        Gate::authorize('viewAny', Gasto::class);
+        $filtros = $request->filtros();
 
-        $gastos = $this->usuario($request)->gastos()
+        $gastos = $filtrarGastos->handle($this->usuario($request), $filtros)
             ->with('categoria:id,nome')
-            ->orderByDesc('data')
-            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString()
             ->through(fn (Gasto $gasto) => [
@@ -39,6 +41,8 @@ class GastoController extends Controller
 
         return Inertia::render('gastos/Index', [
             'gastos' => $gastos,
+            'filtros' => $filtros,
+            'categorias' => $this->categorias($request),
         ]);
     }
 
