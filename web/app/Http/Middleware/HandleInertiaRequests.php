@@ -52,7 +52,7 @@ class HandleInertiaRequests extends Middleware
      * usam, nunca o model inteiro, que tem a senha e o segredo dos dois
      * fatores (ADR 0002, seção 2.2).
      *
-     * @return array{id: int, name: string, email: string, email_verified_at: ?string}|null
+     * @return array{id: int, name: string, email: string, email_verified_at: ?string, avatar: ?string}|null
      */
     private function usuario(?User $user): ?array
     {
@@ -65,6 +65,7 @@ class HandleInertiaRequests extends Middleware
             'name' => $user->name,
             'email' => $user->email,
             'email_verified_at' => $user->email_verified_at?->toIso8601String(),
+            'avatar' => $user->urlDoAvatar(),
         ];
     }
 }

@@ -3,8 +3,9 @@ export type User = {
     id: number;
     name: string;
     email: string;
-    avatar?: string | null;
     email_verified_at: string | null;
+    // Endereço da foto, com o nome do arquivo como versão, ou nulo.
+    avatar: string | null;
 };
 
 export type Auth = {

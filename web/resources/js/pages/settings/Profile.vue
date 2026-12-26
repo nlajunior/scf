@@ -25,7 +25,6 @@ defineOptions({
 
 defineProps<{
     status?: string;
-    avatar: string | null;
 }>();
 
 const page = usePage();
@@ -44,7 +43,7 @@ const user = computed(() => page.props.auth.user);
             description="Atualize sua foto, seu nome e seu e-mail"
         />
 
-        <FotoDePerfil :nome="user.name" :avatar="avatar" />
+        <FotoDePerfil :nome="user.name" :avatar="user.avatar" />
 
         <Form
             v-bind="ProfileController.update.form()"
