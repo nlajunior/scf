@@ -3,10 +3,13 @@
 FROM php:8.5-fpm AS app
 
 # Extensões: pdo_mysql (MySQL), pcntl (Horizon), bcmath (dinheiro),
-# intl (formatação), zip (Composer) e redis (filas, pelo cliente phpredis).
+# intl (formatação), zip (Composer), redis (filas, pelo cliente phpredis),
+# gd com JPEG, PNG e WebP (foto de perfil) e exif (orientação das fotos).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip libicu-dev libzip-dev \
-    && docker-php-ext-install pdo_mysql pcntl bcmath intl zip \
+        libjpeg62-turbo-dev libpng-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install pdo_mysql pcntl bcmath intl zip gd exif \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && rm -rf /tmp/pear /var/lib/apt/lists/*
