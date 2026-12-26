@@ -5,7 +5,7 @@ use Inertia\Testing\AssertableInertia;
 
 // T6.15 e CA6.12
 test('as páginas recebem só id, nome, e-mail e confirmação do usuário (T6.15)', function () {
-    $user = User::factory()->create(['email_verified_at' => '2026-12-20 10:30:00']);
+    $user = User::factory()->withTwoFactor()->create(['email_verified_at' => '2026-12-20 10:30:00']);
 
     $this->actingAs($user)->get(route('profile.edit'))
         ->assertInertia(fn (AssertableInertia $page) => $page
@@ -16,14 +16,16 @@ test('as páginas recebem só id, nome, e-mail e confirmação do usuário (T6.1
                 ->where('email_verified_at', '2026-12-20T10:30:00-03:00')));
 });
 
-test('nenhuma página recebe senha nem token do usuário', function () {
-    $user = User::factory()->create();
+test('nenhuma página recebe senha, token nem segredo dos dois fatores (T6.15)', function () {
+    $user = User::factory()->withTwoFactor()->create();
 
     $page = $this->actingAs($user)->get(route('dashboard'))->viewData('page');
 
     expect(json_encode($page['props']['auth']))
         ->not->toContain($user->password)
         ->not->toContain('remember_token')
+        ->not->toContain('two_factor')
+        ->not->toContain($user->two_factor_secret)
         ->not->toContain('password')
         ->not->toContain('created_at');
 });

@@ -3,6 +3,7 @@ import { Form, Head } from '@inertiajs/vue3';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ManageTwoFactor from '@/components/ManageTwoFactor.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -10,6 +11,8 @@ import { edit } from '@/routes/security';
 
 type Props = {
     passwordRules: string;
+    twoFactorEnabled: boolean;
+    requiresConfirmation: boolean;
 };
 
 const props = defineProps<Props>();
@@ -100,4 +103,10 @@ defineOptions({
             </div>
         </Form>
     </div>
+
+    <ManageTwoFactor
+        can-manage-two-factor
+        :requires-confirmation="props.requiresConfirmation"
+        :two-factor-enabled="props.twoFactorEnabled"
+    />
 </template>

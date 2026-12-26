@@ -117,7 +117,6 @@ return [
     'limiters' => [
         'login' => 'login',
         'two-factor' => 'two-factor',
-        'passkeys' => 'passkeys',
     ],
 
     /*
@@ -163,9 +162,16 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
-        // Verificação de e-mail (RF18): pedido do cliente após a Fase 5
-        // (ADR 0002). As passkeys continuam fora (D03).
+        // Verificação de e-mail (RF18) e dois fatores (RF19 e RF20): pedidos
+        // do cliente após a Fase 5 (ADR 0002). Os dois fatores são opcionais
+        // (D10), só valem depois de confirmados com um código, e ativar,
+        // desativar ou ver os códigos de recuperação exige a senha (RN15).
+        // As passkeys continuam fora (D03).
         Features::emailVerification(),
+        Features::twoFactorAuthentication([
+            'confirm' => true,
+            'confirmPassword' => true,
+        ]),
     ],
 
 ];

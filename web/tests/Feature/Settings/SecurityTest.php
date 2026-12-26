@@ -17,11 +17,14 @@ class SecurityTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => time()])
             ->get(route('security.edit'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('settings/Security')
-                ->has('passwordRules'),
+                ->has('passwordRules')
+                ->where('twoFactorEnabled', false)
+                ->where('requiresConfirmation', true),
             );
     }
 

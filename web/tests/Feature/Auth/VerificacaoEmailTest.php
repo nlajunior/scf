@@ -93,7 +93,16 @@ test('sem e-mail confirmado, as configurações continuam disponíveis (T6.7)', 
     $user = User::factory()->unverified()->create();
 
     $this->actingAs($user)->get(route($rota))->assertOk();
-})->with(['profile.edit', 'security.edit', 'appearance.edit', 'verification.notice']);
+})->with(['profile.edit', 'appearance.edit', 'verification.notice']);
+
+test('sem e-mail confirmado, a tela de segurança abre depois de confirmar a senha (T6.7)', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)->get(route('security.edit'))->assertRedirect(route('password.confirm'));
+    $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()])
+        ->get(route('security.edit'))
+        ->assertOk();
+});
 
 test('sem e-mail confirmado, é possível excluir a conta e sair (T6.7)', function () {
     $user = User::factory()->unverified()->create();

@@ -10,3 +10,10 @@ export type User = {
 export type Auth = {
     user: User;
 };
+
+// Textos que mudam conforme a etapa das telas de dois fatores.
+export type TwoFactorConfigContent = {
+    title: string;
+    description: string;
+    buttonText: string;
+};
